@@ -1,9 +1,15 @@
+from django.contrib.sitemaps.views import sitemap
 from django.urls import path
 
 from . import views
+from .sitemaps import ArticlesSitemap, PagesStatiques
+
+sitemaps = {"pages": PagesStatiques, "articles": ArticlesSitemap}
 
 urlpatterns = [
     path("", views.accueil, name="accueil"),
+    path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
+    path("robots.txt", views.robots_txt, name="robots"),
     path("biographie/", views.biographie, name="biographie"),
     path("parcours/", views.parcours, name="parcours"),
     path("realisations/", views.realisations, name="realisations"),

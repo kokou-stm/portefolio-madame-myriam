@@ -8,7 +8,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.core.paginator import Paginator
 from django.db import models
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -228,6 +228,20 @@ def _ip_client(request):
     if not ip:
         ip = request.META.get("REMOTE_ADDR", "")
     return ip or ""
+
+
+def robots_txt(request):
+    """Fichier /robots.txt : autorise l'indexation et pointe vers le sitemap."""
+    lignes = [
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /espace-admin/",
+        "Disallow: /connexion/",
+        "Disallow: /admin/",
+        "",
+        f"Sitemap: {request.scheme}://{request.get_host()}/sitemap.xml",
+    ]
+    return HttpResponse("\n".join(lignes), content_type="text/plain")
 
 
 def connexion_admin(request):

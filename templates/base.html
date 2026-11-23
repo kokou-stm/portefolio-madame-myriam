@@ -4,14 +4,55 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ profil.nom }}{% endblock %}</title>
-  <meta name="description" content="{% block description %}{{ profil.titre }} — {{ profil.accroche|striptags|truncatewords:25 }}{% endblock %}">
-  <meta property="og:title" content="{{ profil.nom }} — {{ profil.titre }}">
-  <meta property="og:description" content="{{ profil.accroche|striptags|truncatewords:25 }}">
+  <meta name="description" content="{% block description %}Myriam Dossou d'Almeida, Vice-Présidente de l'Assemblée nationale du Togo : expertise en assurance, réassurance et protection sociale.{% endblock %}">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+
+  <!-- Open Graph (partage WhatsApp / Facebook / LinkedIn) -->
+  <meta property="og:title" content="{% block og_title %}{{ profil.nom }} — {{ profil.titre }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Vice-Présidente de l'Assemblée nationale du Togo, experte en assurance, réassurance et protection sociale.{% endblock %}">
   <meta property="og:type" content="profile">
+  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta property="og:site_name" content="Myriam Dossou d'Almeida">
+  <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'img/og-image.jpg' %}{% endblock %}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="fr_FR">
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ profil.nom }} — {{ profil.titre }}">
+  <meta name="twitter:description" content="Vice-Présidente de l'Assemblée nationale du Togo, experte en assurance et protection sociale.">
+  <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/og-image.jpg' %}">
+
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
   <link rel="icon" type="image/png" sizes="180x180" href="{% static 'img/favicon.png' %}">
   <link rel="apple-touch-icon" href="{% static 'img/favicon.png' %}">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
+
+  <!-- Données structurées : relie le site à la personne (knowledge panel) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "{{ profil.nom|escapejs }}",
+    "alternateName": ["Myriam Dossou-D'Almeida", "Myriam Dossou", "Myriam Dossou de Souza d'Almeida"],
+    "jobTitle": "{{ profil.sous_titre|default:profil.titre|escapejs }}",
+    "birthPlace": {"@type": "Place", "name": "Lomé, Togo"},
+    "nationality": "Togolaise",
+    "url": "{{ request.scheme }}://{{ request.get_host }}/",
+    "image": "{{ request.scheme }}://{{ request.get_host }}{% static 'img/og-image.jpg' %}",
+    "sameAs": [
+      {% if profil.facebook %}"{{ profil.facebook }}",{% endif %}
+      {% if profil.twitter %}"{{ profil.twitter }}",{% endif %}
+      {% if profil.instagram %}"{{ profil.instagram }}",{% endif %}
+      {% if profil.tiktok %}"{{ profil.tiktok }}",{% endif %}
+      {% if profil.linkedin %}"{{ profil.linkedin }}",{% endif %}
+      "https://fr.wikipedia.org/wiki/Myriam_Dossou_D%27Almeida",
+      "https://www.afis.africa/fr/portrait/myriam-dossou-dalmeida/"
+    ]
+  }
+  </script>
+  {% block head_extra %}{% endblock %}
 </head>
 <body>
 
