@@ -1,11 +1,10 @@
 from django import forms
 from django.core.files.uploadedfile import UploadedFile
 
-from .models import Article, EmailAutorise, Message, Photo, Rubrique, Video
+from .models import Article, EmailAutorise, Message, Photo, ReglagesAccueil, Rubrique, Video
 
 
 class MessageForm(forms.ModelForm):
-    # Champ leurre : invisible pour un humain, rempli par la plupart des robots.
     site_web = forms.CharField(required=False, widget=forms.HiddenInput)
 
     class Meta:
@@ -138,9 +137,6 @@ class ArticleForm(forms.ModelForm):
 
 
 class VideoForm(forms.ModelForm):
-    # Seule valeur à changer : le gabarit et le contrôle avant envoi la lisent.
-    # Un envoi de 410 Mo traverse Cloudflare et Render jusqu'au site ; c'est
-    # ensuite la taille du disque Render qui borne le nombre de vidéos.
     TAILLE_MAX_VIDEO_MO = 400
     TAILLE_MAX_VIDEO = TAILLE_MAX_VIDEO_MO * 1024 * 1024
 
@@ -175,7 +171,6 @@ class VideoForm(forms.ModelForm):
 
     def clean_fichier(self):
         fichier = self.cleaned_data.get("fichier")
-        # Seul un nouvel envoi est contrôlé, pas le fichier déjà enregistré.
         if isinstance(fichier, UploadedFile) and fichier.size > self.TAILLE_MAX_VIDEO:
             taille_mo = fichier.size / (1024 * 1024)
             raise forms.ValidationError(
@@ -237,5 +232,44 @@ class EmailAutoriseForm(forms.ModelForm):
         }
 
 
+class ReglagesAccueilForm(forms.ModelForm):
+    class Meta:
+        model = ReglagesAccueil
+        fields = [
+            "presentation_titre",
+            "presentation_courte",
+            "tribune_une",
+            "acces1_libelle", "acces1_soustitre", "acces1_lien",
+            "acces2_libelle", "acces2_soustitre", "acces2_lien",
+            "acces3_libelle", "acces3_soustitre", "acces3_lien",
+            "afficher_chiffres",
+            "afficher_expertise",
+            "afficher_fonctions",
+            "afficher_actualites",
+        ]
+        widgets = {
+            "presentation_titre": forms.TextInput(
+                attrs={"class": "form-input", "placeholder": "Ex: Une femme d'État au service de la protection sociale"}
+            ),
+            "presentation_courte": forms.Textarea(
+                attrs={"rows": 4, "class": "form-textarea",
+                       "placeholder": "Deux ou trois phrases de présentation pour l'accueil…"}
+            ),
+            "acces1_libelle": forms.TextInput(attrs={"class": "form-input"}),
+            "acces1_soustitre": forms.TextInput(attrs={"class": "form-input"}),
+            "acces1_lien": forms.TextInput(attrs={"class": "form-input", "list": "pages-site", "placeholder": "/actualites/ ou https://…"}),
+            "acces2_libelle": forms.TextInput(attrs={"class": "form-input"}),
+            "acces2_soustitre": forms.TextInput(attrs={"class": "form-input"}),
+            "acces2_lien": forms.TextInput(attrs={"class": "form-input", "list": "pages-site", "placeholder": "/realisations/ ou https://…"}),
+            "acces3_libelle": forms.TextInput(attrs={"class": "form-input"}),
+            "acces3_soustitre": forms.TextInput(attrs={"class": "form-input"}),
+            "acces3_lien": forms.TextInput(attrs={"class": "form-input", "list": "pages-site", "placeholder": "/galerie/ ou https://…"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["tribune_une"].queryset = Article.publies.all()
+        self.fields["tribune_une"].empty_label = "— Aucune tribune à la une —"
+        self.fields["tribune_une"].widget.attrs["class"] = "form-input"
 
 

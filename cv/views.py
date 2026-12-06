@@ -20,6 +20,7 @@ from .forms import (
     EmailAutoriseForm,
     MessageForm,
     PhotoForm,
+    ReglagesAccueilForm,
     VideoForm,
 )
 from .models import (
@@ -36,6 +37,7 @@ from .models import (
     Photo,
     Profil,
     Realisation,
+    ReglagesAccueil,
     Rubrique,
     Video,
 )
@@ -48,15 +50,24 @@ def _profil():
 
 
 def accueil(request):
+    reglages = ReglagesAccueil.charger()
+    tribune = None
+    if reglages.tribune_une and reglages.tribune_une.est_visible:
+        tribune = reglages.tribune_une
+    articles = Article.publies.select_related("rubrique")
+    if tribune:
+        articles = articles.exclude(pk=tribune.pk)
     return render(
         request,
         "cv/accueil.html",
         {
             "profil": _profil(),
+            "reglages": reglages,
+            "tribune": tribune,
             "chiffres": Chiffre.objects.all(),
             "competences": Competence.objects.all(),
             "experiences": Experience.objects.all()[:3],
-            "articles": Article.publies.select_related("rubrique")[:3],
+            "articles": articles[:3],
         },
     )
 
@@ -100,7 +111,6 @@ def realisations(request):
         {
             "profil": _profil(),
             "realisations": toutes.filter(domaine=domaine) if domaine else toutes,
-            # Seuls les domaines effectivement renseignés apparaissent en filtre.
             "domaines": [
                 (cle, libelle)
                 for cle, libelle in Realisation.DOMAINES
@@ -181,7 +191,6 @@ def article(request, slug):
     article = get_object_or_404(
         Article.objects.select_related("rubrique"), slug=slug
     )
-    # Un brouillon reste consultable par son autrice, pour se relire avant parution.
     if not article.est_visible and not request.user.is_staff:
         raise Http404
 
@@ -214,7 +223,6 @@ def contact(request):
     return render(request, "cv/contact.html", {"profil": _profil(), "form": form})
 
 
-# Nom du cookie qui identifie un appareil de confiance, et sa durée de vie.
 COOKIE_APPAREIL = "appareil_confiance"
 DUREE_APPAREIL = timezone.timedelta(days=90)
 
@@ -254,7 +262,6 @@ def connexion_admin(request):
             saisie = form.cleaned_data["username"].strip()
             password = form.cleaned_data["password"]
 
-            # 1. Vérification si l'email ou l'identifiant est dans la Whitelist EmailAutorise
             email_autorise = EmailAutorise.objects.filter(models.Q(email__iexact=saisie) | models.Q(nom_utilisateur__icontains=saisie)).first()
             if not email_autorise:
                 user_found = User.objects.filter(models.Q(username__iexact=saisie) | models.Q(email__iexact=saisie)).first()
@@ -268,7 +275,6 @@ def connexion_admin(request):
                 )
                 return render(request, "cv/connexion.html", {"profil": _profil(), "form": form})
 
-            # 2. Authentification par mot de passe
             user = authenticate(request, username=saisie, password=password)
             if user is None:
                 user_obj = User.objects.filter(models.Q(email__iexact=saisie) | models.Q(username__iexact=saisie)).first()
@@ -276,7 +282,6 @@ def connexion_admin(request):
                     user = authenticate(request, username=user_obj.username, password=password)
 
             if user is not None and user.is_staff:
-                # 2bis. Appareil + IP déjà validés ? → connexion directe, sans code.
                 ip_actuelle = _ip_client(request)
                 jeton_cookie = request.COOKIES.get(COOKIE_APPAREIL)
                 appareil = None
@@ -290,7 +295,7 @@ def connexion_admin(request):
                     and appareil.est_valide()
                     and appareil.adresse_ip == ip_actuelle
                 ):
-                    appareil.save()  # rafraîchit derniere_connexion_le (auto_now)
+                    appareil.save()
                     login(request, user)
                     messages.success(
                         request,
@@ -299,14 +304,11 @@ def connexion_admin(request):
                     )
                     return redirect("admin_dashboard")
 
-                # Nouvel appareil OU nouvelle IP → on mémorise le contexte pour
-                # l'enregistrer une fois le code validé.
                 request.session["pending_2fa_ip"] = ip_actuelle
                 request.session["pending_2fa_ua"] = request.META.get(
                     "HTTP_USER_AGENT", ""
                 )[:300]
 
-                # 3. Génération du code 2FA à 6 chiffres
                 import random
                 code_digits = f"{random.randint(100000, 999999)}"
                 expire_dt = timezone.now() + timezone.timedelta(minutes=10)
@@ -317,7 +319,6 @@ def connexion_admin(request):
                     expire_le=expire_dt
                 )
 
-                # Tentative d'envoi d'e-mail automatique du code 2FA
                 try:
                     from django.core.mail import send_mail
                     dest_email = user.email or user.username
@@ -382,8 +383,6 @@ def connexion_2fa(request):
                 request.session.pop("pending_2fa_user_id", None)
                 request.session.pop("pending_2fa_code_id", None)
 
-                # Mémoriser cet appareil + IP : il sera reconnu aux prochaines
-                # connexions (tant que l'appareil et l'IP ne changent pas).
                 ip = request.session.pop("pending_2fa_ip", "") or _ip_client(request)
                 ua = request.session.pop("pending_2fa_ua", "")
                 jeton_cookie = request.COOKIES.get(COOKIE_APPAREIL)
@@ -483,7 +482,38 @@ def admin_dashboard(request):
     )
 
 
-# --- Gestion des E-mails Autorisés (Whitelist 2FA) ---
+@staff_member_required(login_url="connexion_admin")
+def admin_accueil(request):
+    reglages = ReglagesAccueil.charger()
+    if request.method == "POST":
+        form = ReglagesAccueilForm(request.POST, instance=reglages)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "L'accueil a été mis à jour.")
+            return redirect("admin_accueil")
+    else:
+        form = ReglagesAccueilForm(instance=reglages)
+
+    pages_site = [
+        ("Accueil", reverse("accueil")),
+        ("Actualités", reverse("publications")),
+        ("Réalisations", reverse("realisations")),
+        ("Engagements", reverse("engagements")),
+        ("Galerie", reverse("galerie")),
+        ("Biographie", reverse("biographie")),
+        ("Parcours", reverse("parcours")),
+        ("Contact", reverse("contact")),
+    ]
+    return render(
+        request,
+        "cv/admin_accueil.html",
+        {
+            "profil": _profil(),
+            "form": form,
+            "pages_site": pages_site,
+        },
+    )
+
 
 @staff_member_required(login_url="connexion_admin")
 def admin_email_autorise_creer(request):
@@ -493,7 +523,6 @@ def admin_email_autorise_creer(request):
             email_obj = form.save()
             email_str = email_obj.email.strip().lower()
 
-            # S'assurer que le User correspondant existe et est staff
             user_obj = User.objects.filter(models.Q(email__iexact=email_str) | models.Q(username__iexact=email_str)).first()
             if not user_obj:
                 user_obj = User.objects.create_user(
@@ -604,8 +633,6 @@ def admin_article_modifier(request, pk):
 
 @staff_member_required(login_url="connexion_admin")
 def admin_article_supprimer(request, pk):
-    # Aucune suppression réelle : l'article est retiré du site et conservé en
-    # brouillon, pour pouvoir être réactivé à tout moment.
     article = get_object_or_404(Article, pk=pk)
     if request.method == "POST":
         article.statut = Article.BROUILLON
@@ -627,8 +654,6 @@ def admin_article_reactiver(request, pk):
         messages.success(request, f"La publication « {article.titre} » est de nouveau en ligne.")
     return redirect("admin_dashboard")
 
-
-# --- Gestion des Vidéos YouTube (Espace Admin) ---
 
 def _journaliser_refus_video(request, form):
     """Trace un formulaire vidéo refusé : l'envoi échoue souvent loin de nous."""
@@ -701,8 +726,6 @@ def admin_video_supprimer(request, pk):
         messages.success(request, f"La vidéo « {titre} » a été retirée de la galerie.")
     return redirect("admin_dashboard")
 
-
-# --- Gestion des Photos de Galerie (Espace Admin) ---
 
 @staff_member_required(login_url="connexion_admin")
 def admin_photo_creer(request):

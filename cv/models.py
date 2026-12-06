@@ -141,8 +141,6 @@ class Formation(models.Model):
 
 
 class Competence(models.Model):
-    # Les pictogrammes sont des SVG intégrés au site : pas de dépendance
-    # externe, donc rien à charger et rien qui puisse disparaître.
     ICONES = [
         ("courbe", "Courbe — management, pilotage"),
         ("bouclier", "Bouclier — assurance, risques"),
@@ -424,8 +422,6 @@ class Article(models.Model):
 
     @property
     def contenu_html(self):
-        # Les articles ne sont rédigés que depuis l'administration, par une
-        # autrice de confiance : le HTML produit n'est donc pas assaini.
         return mark_safe(
             markdown.markdown(self.contenu, extensions=["extra", "nl2br", "smarty"])
         )
@@ -585,9 +581,6 @@ class Video(models.Model):
             )
 
     def save(self, *args, **kwargs):
-        # Recalculé à chaque enregistrement : un lien modifié ne doit pas
-        # garder l'identifiant de l'ancienne vidéo, ni un lien retiré (passage
-        # à un fichier téléversé) laisser un identifiant orphelin.
         if self.youtube_url:
             match = re.search(
                 r"(?:youtube\.com\/(?:shorts\/|watch\?v=)|youtu\.be\/)([\w-]+)",
@@ -675,7 +668,6 @@ class AppareilDeConfiance(models.Model):
     def est_valide(self):
         return timezone.now() < self.expire_le
 
-    # Alias lisible pour les gabarits (« actif » = non expiré).
     @property
     def est_actif(self):
         return self.est_valide()
@@ -683,8 +675,6 @@ class AppareilDeConfiance(models.Model):
     @property
     def navigateur(self):
         ua = self.user_agent or ""
-        # L'ordre compte : Edge/Opera contiennent « Chrome », Chrome contient
-        # « Safari ». On teste donc du plus spécifique au plus générique.
         for cle, nom in (
             ("Edg", "Edge"),
             ("OPR", "Opera"),
@@ -717,4 +707,75 @@ class AppareilDeConfiance(models.Model):
     def appareil_lisible(self):
         return f"{self.navigateur} · {self.systeme}"
 
+
+class ReglagesAccueil(models.Model):
+    presentation_titre = models.CharField(
+        "Titre de la présentation",
+        max_length=160,
+        blank=True,
+        default="",
+        help_text="Court titre affiché au-dessus de la présentation (facultatif).",
+    )
+    presentation_courte = models.TextField(
+        "Texte de présentation (court)",
+        blank=True,
+        default="",
+        help_text="Deux ou trois phrases. Laissé vide, l'accueil reprend le début de la biographie.",
+    )
+
+    tribune_une = models.ForeignKey(
+        "cv.Article",
+        verbose_name="Tribune à la une",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        help_text="Publication mise en avant, en haut de l'accueil.",
+    )
+
+    acces1_libelle = models.CharField("Accès 1 — libellé", max_length=60, blank=True, default="Mes analyses")
+    acces1_soustitre = models.CharField("Accès 1 — sous-titre", max_length=120, blank=True, default="Tribunes et prises de position")
+    acces1_lien = models.CharField("Accès 1 — lien", max_length=300, blank=True, default="/actualites/")
+    acces2_libelle = models.CharField("Accès 2 — libellé", max_length=60, blank=True, default="Mon action publique")
+    acces2_soustitre = models.CharField("Accès 2 — sous-titre", max_length=120, blank=True, default="Réalisations et engagements")
+    acces2_lien = models.CharField("Accès 2 — lien", max_length=300, blank=True, default="/realisations/")
+    acces3_libelle = models.CharField("Accès 3 — libellé", max_length=60, blank=True, default="Mes interviews")
+    acces3_soustitre = models.CharField("Accès 3 — sous-titre", max_length=120, blank=True, default="Vidéos et médias")
+    acces3_lien = models.CharField("Accès 3 — lien", max_length=300, blank=True, default="/galerie/")
+
+    afficher_chiffres = models.BooleanField("Afficher les chiffres clés", default=True)
+    afficher_expertise = models.BooleanField("Afficher les domaines d'expertise", default=True)
+    afficher_fonctions = models.BooleanField("Afficher les fonctions récentes", default=True)
+    afficher_actualites = models.BooleanField("Afficher les dernières actualités", default=True)
+
+    modifie_le = models.DateTimeField("Dernière modification", auto_now=True)
+
+    class Meta:
+        verbose_name = "Réglages de l'accueil"
+        verbose_name_plural = "Réglages de l'accueil"
+
+    def __str__(self):
+        return "Réglages de l'accueil"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def charger(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    @property
+    def acces_directs(self):
+        cartes = [
+            (self.acces1_libelle, self.acces1_soustitre, self.acces1_lien),
+            (self.acces2_libelle, self.acces2_soustitre, self.acces2_lien),
+            (self.acces3_libelle, self.acces3_soustitre, self.acces3_lien),
+        ]
+        return [
+            {"libelle": lib, "soustitre": sous, "lien": lien}
+            for lib, sous, lien in cartes
+            if lib and lien
+        ]
 

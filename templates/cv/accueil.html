@@ -32,7 +32,41 @@
   </div>
 </section>
 
-{% if chiffres %}
+{% if tribune %}
+<section class="section section--une">
+  <div class="wrap">
+    <a class="une-card" href="{{ tribune.get_absolute_url }}">
+      {% if tribune.image_src %}
+        <div class="une-card__media"><img src="{{ tribune.image_src }}" alt=""></div>
+      {% endif %}
+      <div class="une-card__corps">
+        <p class="eyebrow">★ À la une{% if tribune.rubrique %} · {{ tribune.rubrique.nom }}{% endif %}</p>
+        <h2>{{ tribune.titre }}</h2>
+        {% if tribune.chapo %}<p class="lede">{{ tribune.chapo|truncatewords:40 }}</p>{% endif %}
+        <span class="une-card__lien">Lire la tribune →</span>
+      </div>
+    </a>
+  </div>
+</section>
+{% endif %}
+
+{% if reglages.acces_directs %}
+<section class="section section--acces">
+  <div class="wrap">
+    <div class="acces-directs">
+      {% for carte in reglages.acces_directs %}
+        <a class="acces-carte" href="{{ carte.lien }}">
+          <h3>{{ carte.libelle }}</h3>
+          {% if carte.soustitre %}<p>{{ carte.soustitre }}</p>{% endif %}
+          <span class="acces-carte__fleche" aria-hidden="true">→</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if chiffres and reglages.afficher_chiffres %}
 <section class="section section--chiffres">
   <div class="wrap">
     <div class="chiffres">
@@ -52,10 +86,14 @@
     <div class="bio">
       <div>
         <p class="eyebrow">Présentation</p>
-        <h2>Trente ans au service de<br>l'assurance et du social</h2>
+        <h2>{% if reglages.presentation_titre %}{{ reglages.presentation_titre }}{% else %}Trente ans au service de<br>l'assurance et du social{% endif %}</h2>
       </div>
       <div class="bio__texte">
-        {{ profil.biographie|truncatewords:90|linebreaks }}
+        {% if reglages.presentation_courte %}
+          {{ reglages.presentation_courte|linebreaks }}
+        {% else %}
+          {{ profil.biographie|truncatewords:90|linebreaks }}
+        {% endif %}
         <p style="margin-top:1.5rem">
           <a class="btn btn--dark" href="{% url 'biographie' %}">Lire la biographie</a>
         </p>
@@ -64,7 +102,7 @@
   </div>
 </section>
 
-{% if competences %}
+{% if competences and reglages.afficher_expertise %}
 <section class="section">
   <div class="wrap">
     <div class="section__head">
@@ -88,7 +126,7 @@
 </section>
 {% endif %}
 
-{% if experiences %}
+{% if experiences and reglages.afficher_fonctions %}
 <section class="section section--alt">
   <div class="wrap">
     <div class="section__head">
@@ -107,7 +145,7 @@
 </section>
 {% endif %}
 
-{% if articles %}
+{% if articles and reglages.afficher_actualites %}
 <section class="section">
   <div class="wrap">
     <div class="section__head">
@@ -117,8 +155,8 @@
     <div class="grid-cards">
       {% for article in articles %}
         <a class="card card--article" href="{{ article.get_absolute_url }}">
-          {% if article.image %}
-            <div class="card__image"><img src="{{ article.image.url }}" alt=""></div>
+          {% if article.image_src %}
+            <div class="card__image"><img src="{{ article.image_src }}" alt=""></div>
           {% endif %}
           <div class="card__corps">
             <p class="meta">

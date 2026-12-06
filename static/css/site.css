@@ -1,8 +1,3 @@
-/* ---------------------------------------------------------------
-   Portfolio — Myriam Dossou d'Almeida
-   Palette institutionnelle : encre profonde, ivoire, accent or.
-   --------------------------------------------------------------- */
-
 :root {
   --ink: #101a2c;
   --ink-soft: #33405a;
@@ -14,17 +9,13 @@
   --gold: #a8842c;
   --gold-soft: #c9a94f;
   --white: #ffffff;
-
-  /* Vert et or du bandeau de l'Assemblée nationale, réservés au médaillon. */
   --vert: #1a7a4f;
   --vert-fonce: #125c3b;
   --or-vif: #d9a92c;
-
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
     Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
     Arial, sans-serif;
-
   --wrap: 1120px;
   --shadow: 0 1px 2px rgba(16, 26, 44, 0.04), 0 12px 32px rgba(16, 26, 44, 0.06);
 }
@@ -35,16 +26,12 @@
   box-sizing: border-box;
 }
 
-/* Aucun défilement horizontal : clip sur la racine (préserve le header sticky,
-   qui se cale alors toujours sur la largeur réelle de la fenêtre). */
 html {
   overflow-x: clip;
 }
 
 body {
   margin: 0;
-  /* Filet de sécurité : aucun élément ne doit provoquer de défilement
-     horizontal sur petit écran (clip préserve le header sticky). */
   overflow-x: clip;
   background: var(--paper);
   color: var(--ink);
@@ -94,8 +81,6 @@ img {
   color: var(--ink-soft);
 }
 
-/* ----------------------------- En-tête ----------------------------- */
-
 .site-header {
   position: sticky;
   top: 0;
@@ -114,8 +99,6 @@ img {
   min-height: 76px;
 }
 
-/* Menu hamburger : masqué sur grand écran, il pilote l'ouverture de la nav
-   sous 900px sans JavaScript (case à cocher). */
 .nav-toggle,
 .nav-burger {
   display: none;
@@ -182,8 +165,6 @@ img {
   transform: scaleX(1);
 }
 
-/* ------------------------------ Hero ------------------------------- */
-
 .hero {
   position: relative;
   overflow: hidden;
@@ -192,7 +173,6 @@ img {
 }
 
 .hero::after {
-  /* Filet doré discret en pied de bloc. */
   content: "";
   position: absolute;
   inset: auto 0 0 0;
@@ -201,9 +181,6 @@ img {
   background: linear-gradient(90deg, var(--gold) 0%, var(--gold-soft) 50%, transparent 100%);
 }
 
-/* Vue de l'Assemblée nationale. Le voile est dense à gauche, derrière le
-   médaillon qui n'a pas besoin de fond lisible, et s'ouvre vers la droite pour
-   dégager le bâtiment. */
 .hero__fond {
   position: absolute;
   inset: 0;
@@ -257,8 +234,6 @@ img {
   gap: 0.9rem;
 }
 
-/* Armoiries de la République : sceau qui signale d'emblée la fonction d'État.
-   Aligné en pied sur la localisation, il s'élève dans l'espace libre du haut. */
 .hero__embleme {
   width: 78px;
   height: auto;
@@ -281,8 +256,6 @@ img {
   margin: 0 0 1.5rem;
 }
 
-/* Le texte doit rester dans la zone dense du dégradé : lignes courtes, et un
-   halo sombre qui garantit le contraste si l'image de fond est remplacée. */
 .hero__accroche {
   max-width: 34ch;
   color: #d5dbe8;
@@ -295,16 +268,12 @@ img {
   text-shadow: 0 1px 16px rgba(6, 10, 20, 0.7);
 }
 
-/* Médaillon circulaire repris du bandeau officiel : anneau vert traversé d'un
-   segment or, liseré blanc, puis le portrait. Le tout déborde vers la gauche
-   au-delà de la gouttière du conteneur pour dégager le titre. */
 .hero__photo {
   position: relative;
   align-self: center;
   width: min(100%, 400px);
   aspect-ratio: 1;
   margin-left: clamp(-3.5rem, -4vw, 0rem);
-  /* Remonté par rapport au bloc de texte, qui reste calé en pied. */
   transform: translateY(-2.5rem);
   padding: 1rem;
   border-radius: 50%;
@@ -317,7 +286,6 @@ img {
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
 }
 
-/* Arc fin extérieur : deux quarts de cercle seulement, comme sur le bandeau. */
 .hero__photo::before {
   content: "";
   position: absolute;
@@ -345,14 +313,10 @@ img {
   height: 100%;
   border: 0.5rem solid var(--white);
   border-radius: 50%;
-  /* La source recadrée porte sa propre marge blanche : on ancre en haut pour
-     dégager le sommet du crâne de l'anneau. */
   object-fit: cover;
   object-position: center top;
   background: var(--white);
 }
-
-/* ------------------------------ Boutons ---------------------------- */
 
 .actions {
   display: flex;
@@ -388,8 +352,6 @@ img {
   color: #f3efe7;
 }
 
-/* Dans le hero le voile s'ouvre à droite : le bouton fantôme tombe sur le
-   bâtiment en pleine lumière et a besoin de sa propre base sombre. */
 .hero .btn--ghost {
   background: rgba(13, 21, 38, 0.55);
   border-color: rgba(243, 239, 231, 0.5);
@@ -408,8 +370,6 @@ img {
 .btn--dark:hover {
   background: var(--ink-soft);
 }
-
-/* ---------------------------- Sections ----------------------------- */
 
 .section {
   padding: 5.5rem 0;
@@ -430,10 +390,6 @@ img {
   margin-bottom: 0.9rem;
 }
 
-/* --------------------------- Chiffres clés -------------------------- */
-
-/* Bandeau de chiffres : posé sur l'encre, il fait respiration entre le bloc
-   d'accueil et la biographie, et donne du poids aux ordres de grandeur. */
 .section--chiffres {
   padding: 0;
   background: var(--ink);
@@ -451,8 +407,6 @@ img {
 }
 
 .chiffre + .chiffre::before {
-  /* Filet de séparation qui ne touche pas les bords : plus soigné qu'une
-     bordure pleine hauteur. */
   content: "";
   position: absolute;
   left: 0;
@@ -464,8 +418,6 @@ img {
 
 .chiffre__valeur {
   font-family: var(--serif);
-  /* Le plancher reste bas : « 500 000+ » doit tenir sur une seule ligne même
-     dans une colonne étroite, une valeur coupée en deux ne se lit plus. */
   font-size: clamp(2rem, 2.9vw, 3.1rem);
   font-weight: 500;
   line-height: 1;
@@ -495,8 +447,6 @@ img {
   background: var(--gold);
 }
 
-/* ---------------------------- Biographie --------------------------- */
-
 .bio {
   display: grid;
   grid-template-columns: 1fr 1.4fr;
@@ -525,7 +475,7 @@ img {
   content: "";
   position: absolute;
   inset: 0;
-  background: 
+  background:
     radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.14) 0%, transparent 60%),
     radial-gradient(circle at 80% 90%, rgba(255, 255, 255, 0.08) 0%, transparent 40%);
   pointer-events: none;
@@ -671,12 +621,8 @@ img {
   color: var(--gold);
 }
 
-/* --------------------------- Compétences --------------------------- */
-
 .grid-cards {
   display: grid;
-  /* min(100%, …) : la colonne ne dépasse jamais la largeur dispo → pas de
-     débordement horizontal sur les téléphones étroits. */
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 1.5rem;
 }
@@ -706,8 +652,6 @@ img {
   color: var(--muted);
 }
 
-/* ------------------------- Cartes de compétence -------------------------- */
-
 .competences {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 288px), 1fr));
@@ -726,7 +670,6 @@ img {
 }
 
 .competence::before {
-  /* Liseré doré révélé au survol : discret, jamais clignotant. */
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
@@ -785,10 +728,6 @@ img {
   color: var(--muted);
 }
 
-/* --------------------------- Publications -------------------------- */
-
-/* Sélecteurs redondants à dessein : ils doivent l'emporter sur `.card p`
-   et `.une__texte p`, plus spécifiques que `.meta` seul. */
 .meta,
 .card .meta,
 .une__texte .meta {
@@ -833,7 +772,6 @@ img {
   color: var(--paper);
 }
 
-/* Article mis à la une */
 .une {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
@@ -852,7 +790,6 @@ img {
   box-shadow: 0 2px 4px rgba(16, 26, 44, 0.05), 0 20px 44px rgba(16, 26, 44, 0.11);
 }
 
-/* Sans illustration, le texte occupe toute la largeur plutôt que la moitié. */
 .une--sans-image {
   grid-template-columns: 1fr;
 }
@@ -917,7 +854,6 @@ img {
   margin-left: 0.25rem;
 }
 
-/* Cartes d'article */
 .card--article {
   display: flex;
   flex-direction: column;
@@ -952,7 +888,6 @@ img {
   margin-bottom: 0.6rem;
 }
 
-/* Page article */
 .article__tete {
   max-width: 48rem;
   margin: 0 auto 2.5rem;
@@ -1018,8 +953,6 @@ img {
   display: block;
 }
 
-/* Lecteur vidéo intégré dans le corps d'un article : pleine largeur de la
-   colonne (= largeur de l'image de couverture), ratio 16:9. */
 .prose .video-embed {
   position: relative;
   display: block;
@@ -1132,12 +1065,9 @@ img {
   border-bottom: 1px solid var(--gold);
 }
 
-/* ---------------------------- Parcours ----------------------------- */
-
 .parcours {
   --pastille: 62px;
   --colonne: calc(var(--pastille) + 2.4rem);
-
   position: relative;
   margin: 0;
   padding: 0 0 0 var(--colonne);
@@ -1145,7 +1075,6 @@ img {
 }
 
 .parcours::before {
-  /* Le filet s'arrête à la dernière pastille au lieu de courir dans le vide. */
   content: "";
   position: absolute;
   left: calc(var(--pastille) / 2);
@@ -1214,8 +1143,6 @@ img {
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* Avec photo, la fiche passe sur deux colonnes. Sans, elle reste pleine
-   largeur : aucune moitié vide, contrairement à une grille figée. */
 .parcours__carte:has(.parcours__figure) {
   grid-template-columns: 1.35fr 1fr;
 }
@@ -1325,8 +1252,6 @@ img {
   line-height: 1.45;
 }
 
-/* ---------------------------- Formations --------------------------- */
-
 .liste-formations {
   margin: 0;
   padding: 0;
@@ -1358,8 +1283,6 @@ img {
   color: var(--muted);
   font-weight: 400;
 }
-
-/* ----------------------------- Contact ----------------------------- */
 
 .contact-grid {
   display: grid;
@@ -1399,8 +1322,6 @@ img {
 .coord dd a:hover {
   border-color: var(--gold);
 }
-
-/* ---------------------------- Formulaire --------------------------- */
 
 .form {
   background: var(--white);
@@ -1468,8 +1389,6 @@ img {
   font-size: 0.95rem;
 }
 
-/* ------------------------------ Pied ------------------------------- */
-
 .site-footer {
   background: var(--ink);
   color: #9aa5bd;
@@ -1510,16 +1429,11 @@ img {
   color: #737f99;
 }
 
-/* ---------------------------- Responsive --------------------------- */
-
 @media (max-width: 900px) {
-  /* Le sous-titre de la marque est long ; on le retire du header compact
-     (le titre suffit) pour garantir la place du bouton menu. */
   .brand span {
     display: none;
   }
 
-  /* Barre de navigation repliée derrière un bouton. */
   .nav-burger {
     display: inline-flex;
     align-items: center;
@@ -1558,7 +1472,6 @@ img {
     top: 7px;
   }
 
-  /* Croix quand le menu est ouvert. */
   .nav-toggle:checked ~ .nav-burger span {
     background: transparent;
   }
@@ -1603,13 +1516,10 @@ img {
     border-bottom: 0;
   }
 
-  /* Le soulignement animé n'a plus de sens en liste verticale. */
   .nav a::after {
     display: none;
   }
 
-  /* Colonnes empilées : le texte est au-dessus du portrait, pas à sa gauche.
-     Le voile doit donc s'assombrir vers le haut et non vers la gauche. */
   .hero__fond::after {
     background:
       linear-gradient(
@@ -1643,8 +1553,6 @@ img {
 
   .hero__text {
     padding-bottom: 0;
-    /* Le texte repasse au-dessus du portrait sur petit écran : plus lisible
-       que de démarrer la page par une image. */
     order: -1;
   }
 
@@ -1653,9 +1561,6 @@ img {
     margin-inline: auto;
   }
 
-  /* Les arcs fins extérieurs sont pivotés : leur boîte englobante tournée
-     déborde et élargit le viewport mobile. On les retire ici (l'anneau
-     principal, lui, reste). */
   .hero__photo::before,
   .hero__photo::after {
     display: none;
@@ -1712,8 +1617,6 @@ img {
     font-size: 16px;
   }
 
-  /* Hero resserré sur téléphone : le portrait ne doit pas occuper tout
-     l'écran, le titre est un cran plus petit, et les marges sont réduites. */
   .hero__inner {
     padding-top: 2.25rem;
     gap: 1.75rem;
@@ -1728,8 +1631,6 @@ img {
     margin-bottom: 1.75rem;
   }
 
-  /* Sur téléphone, le portrait est masqué : le hero se réduit au texte posé
-     sur le fond du bâtiment. */
   .hero__photo {
     display: none;
   }
@@ -1742,8 +1643,6 @@ img {
     padding: 3.25rem 0;
   }
 
-  /* Pastilles plus petites et filet resserré : sur un écran de téléphone,
-     la colonne du parcours ne doit pas manger la largeur du texte. */
   .parcours {
     --pastille: 46px;
     --colonne: calc(var(--pastille) + 1rem);
@@ -1792,15 +1691,10 @@ img {
   }
 }
 
-/* -------------------- Réalisations et engagements -------------------- */
-
 .realisations {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
   gap: 1.75rem;
-  /* stretch : toutes les cartes d'une rangée prennent la hauteur de la plus
-     haute, plus d'effet d'escalier. Le lien « Source », en margin-top:auto,
-     reste calé en pied. */
   align-items: stretch;
 }
 
@@ -1869,7 +1763,6 @@ img {
   margin-bottom: 1rem;
 }
 
-/* Le chiffre porte le message : il se lit avant le paragraphe. */
 .realisation__chiffre {
   display: flex;
   flex-direction: column;
@@ -1901,7 +1794,6 @@ img {
   color: var(--ink-soft);
 }
 
-/* Repoussé en pied de carte pour aligner les liens d'une rangée à l'autre. */
 .realisation__source {
   margin-top: auto;
   align-self: flex-start;
@@ -1943,8 +1835,6 @@ img {
     padding: 1.6rem 1.35rem 1.5rem;
   }
 }
-
-/* -------------------------- Engagements Cards ----------------------- */
 
 .grid-cards--engagements {
   display: grid;
@@ -2037,8 +1927,6 @@ img {
   color: var(--ink-soft);
 }
 
-/* ------------------------------ Galerie ---------------------------- */
-
 .galerie {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
@@ -2088,13 +1976,10 @@ img {
   overflow: hidden;
   box-shadow: var(--shadow);
   cursor: pointer;
-  /* État initial de l'apparition au défilement ; la classe est-visible,
-     posée par IntersectionObserver, ramène l'item à sa place. */
   opacity: 0;
   transform: translateY(22px);
   transition: opacity 0.6s ease, transform 0.6s ease,
     box-shadow 0.25s ease;
-  /* Décalage en cascade : chaque item entre légèrement après le précédent. */
   transition-delay: calc(var(--i, 0) * 70ms);
 }
 
@@ -2132,7 +2017,6 @@ img {
   transform: scale(1.05);
 }
 
-/* Voile + loupe révélés au survol : indiquent que l'image s'agrandit. */
 .galerie__loupe {
   position: absolute;
   inset: 0;
@@ -2149,7 +2033,6 @@ img {
   height: 44px;
   border-radius: 50%;
   background: rgba(251, 249, 245, 0.94) center / 20px 20px no-repeat;
-  /* Icône loupe en SVG inline (data URI) : aucune requête réseau. */
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23101a2c' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E");
   transform: translate(-50%, -50%) scale(0.6);
   opacity: 0;
@@ -2192,8 +2075,6 @@ img {
   letter-spacing: 0.02em;
   color: var(--muted);
 }
-
-/* ----------------------------- Lightbox ---------------------------- */
 
 .lightbox {
   position: fixed;
@@ -2293,8 +2174,6 @@ img {
   }
 }
 
-/* ------------------------------ Réseaux Sociaux Footer ---------------------------- */
-
 .site-footer__socials {
   display: flex;
   flex-wrap: wrap;
@@ -2338,8 +2217,6 @@ img {
 .footer-admin-link:hover {
   color: var(--gold, #c59b27);
 }
-
-/* ------------------------------ Espace Admin Pro ---------------------------- */
 
 .admin-login-section {
   min-height: 75vh;
@@ -2602,8 +2479,6 @@ img {
   white-space: pre-line;
 }
 
-/* Editeur d'articles / formulaire admin */
-
 .btn-back {
   display: inline-block;
   color: #0f172a;
@@ -2666,8 +2541,6 @@ img {
   gap: 1rem;
   margin-top: 2rem;
 }
-
-/* ------------------------------ Contact Executive Page V2 ---------------------------- */
 
 .section--contact-hero {
   padding: 3.5rem 0 2.5rem;
@@ -2940,10 +2813,6 @@ img {
   color: var(--gold, #c59b27);
 }
 
-/* ==========================================================================
-   STYLE ESPACE ADMIN / ÉDITEUR PRO (PUBLIER & MODIFIER)
-   ========================================================================== */
-
 .admin-editor-section {
   background-color: #f8fafc;
   padding: 3rem 0 5rem;
@@ -3099,7 +2968,6 @@ img {
   border-radius: 12px;
 }
 
-/* Form Inputs */
 .form-input,
 .form-textarea,
 .form--admin-editor input[type="text"],
@@ -3133,7 +3001,6 @@ img {
   outline: none;
 }
 
-/* Barre d'outils Markdown */
 .markdown-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -3170,7 +3037,6 @@ img {
   border-color: var(--gold, #c59b27);
 }
 
-/* Custom Toggle Switch */
 .form__field--toggle {
   margin-top: 1.25rem;
   padding-top: 1rem;
@@ -3225,7 +3091,6 @@ img {
   color: #0f172a;
 }
 
-/* Aperçu Image */
 .admin-preview-box {
   margin-bottom: 1.25rem;
   border: 1px solid #e2e8f0;
@@ -3254,7 +3119,6 @@ img {
   font-weight: 600;
 }
 
-/* Action Card */
 .admin-card--actions {
   display: flex;
   flex-direction: column;
@@ -3270,10 +3134,6 @@ img {
   justify-content: center;
   gap: 0.6rem;
 }
-
-/* ==========================================================================
-   STYLE CONNEXION ADMIN EXECUTIVE (/connexion/)
-   ========================================================================== */
 
 .admin-login-section {
   background: linear-gradient(135deg, #090e17 0%, #1e293b 100%);
@@ -3457,10 +3317,6 @@ img {
   color: var(--gold, #c59b27);
 }
 
-/* ==========================================================================
-   STYLE PAGES D'ERREUR 404 & 500
-   ========================================================================== */
-
 .error-page-section {
   background-color: #f8fafc;
   padding: 4rem 0 6rem;
@@ -3583,8 +3439,6 @@ img {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(197, 155, 39, 0.15);
 }
-
-/* -------------------------- Visiothèque Vidéos --------------------------- */
 
 .section__head--marge-haute {
   margin-top: 4.5rem;
@@ -3719,11 +3573,11 @@ img {
 }
 
 .video-card--standard .video-card__player {
-  padding-top: 56.25%; /* Ratio 16:9 */
+  padding-top: 56.25%;
 }
 
 .video-card--short .video-card__player {
-  padding-top: 130%; /* Ratio 9:16 vertical adapté */
+  padding-top: 130%;
   max-height: 480px;
 }
 
@@ -3736,7 +3590,6 @@ img {
   border: 0;
 }
 
-/* Vidéo téléversée : lecteur natif du navigateur, sans vignette cliquable. */
 .video-card__player--fichier {
   cursor: default;
 }
@@ -3804,10 +3657,6 @@ img {
   color: var(--gold-dark, #b58d20);
   border-bottom-style: solid;
 }
-
-/* ==========================================================================
-   STYLE CONFIRMATION MODAL EXECUTIVE & ADMIN TABLE REFINEMENTS
-   ========================================================================== */
 
 .admin-table {
   width: 100%;
@@ -3914,7 +3763,6 @@ img {
   align-items: center;
 }
 
-/* Modal Overlay & Card Executive */
 .admin-modal-overlay {
   position: fixed;
   top: 0;
@@ -4029,10 +3877,6 @@ img {
   border-color: #94a3b8;
 }
 
-/* ==========================================================================
-   STYLE COMPOSANTS 2FA DOUBLE FACTEUR & WHITELIST
-   ========================================================================== */
-
 .code-2fa-banner {
   background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
   border: 1px solid rgba(197, 155, 39, 0.4);
@@ -4087,10 +3931,6 @@ img {
   color: #64748b;
 }
 
-/* ==========================================================================
-   STYLE DES BOUTONS EXECUTIVE (CONNEXION & 2FA)
-   ========================================================================== */
-
 .btn {
   display: inline-flex;
   align-items: center;
@@ -4134,4 +3974,99 @@ img {
 .btn--primary:active {
   transform: translateY(0);
   box-shadow: 0 3px 10px rgba(197, 155, 39, 0.3) !important;
+}
+
+.section--une { padding-top: 3rem; padding-bottom: 1rem; }
+.une-card {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 0;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  text-decoration: none;
+  color: inherit;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.une-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 34px rgba(16, 26, 44, 0.14);
+}
+.une-card__media { min-height: 260px; background: var(--paper-alt); }
+.une-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.une-card__corps { padding: 2.4rem 2.6rem; align-self: center; }
+.une-card__corps h2 { margin: .35rem 0 .7rem; font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.15; }
+.une-card__corps .lede { color: var(--ink-soft); margin: 0 0 1.2rem; }
+.une-card__lien { font-weight: 600; color: var(--gold); letter-spacing: .01em; }
+.une-card:hover .une-card__lien { color: var(--vert-fonce); }
+
+.section--acces { padding-top: 2rem; }
+.acces-directs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.1rem;
+}
+.acces-carte {
+  position: relative;
+  display: block;
+  padding: 1.6rem 1.7rem 2.4rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.acces-carte:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold-soft);
+  box-shadow: var(--shadow);
+}
+.acces-carte h3 { margin: 0 0 .35rem; font-size: 1.2rem; }
+.acces-carte p { margin: 0; color: var(--muted); font-size: .95rem; }
+.acces-carte__fleche {
+  position: absolute;
+  right: 1.4rem;
+  bottom: 1.2rem;
+  font-size: 1.3rem;
+  color: var(--gold);
+  transition: transform .2s ease;
+}
+.acces-carte:hover .acces-carte__fleche { transform: translateX(4px); }
+
+.admin-subcard {
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  padding: 1rem 1.2rem 1.2rem;
+  margin: 0 0 1rem;
+}
+.admin-subcard legend {
+  font-weight: 600;
+  color: var(--gold);
+  padding: 0 .5rem;
+  font-size: .9rem;
+}
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.admin-toggle {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .55rem 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+.admin-toggle input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--gold); }
+
+@media (max-width: 760px) {
+  .une-card { grid-template-columns: 1fr; }
+  .une-card__media { min-height: 180px; }
+  .une-card__corps { padding: 1.6rem 1.5rem; }
+  .acces-directs { grid-template-columns: 1fr; }
+  .form-grid-2 { grid-template-columns: 1fr; }
 }

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Réorganiser l'accueil — Espace Administration — {{ profil.nom }}{% endblock %}
+
+{% block contenu %}
+<section class="section admin-editor-section">
+  <div class="wrap wrap--narrow">
+
+    <div class="admin-editor-header">
+      <div class="admin-editor-header__meta">
+        <a href="{% url 'admin_dashboard' %}" class="admin-back-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          Tableau de bord
+        </a>
+        <div class="admin-editor-header__title-group">
+          <h2>Réorganiser l'accueil</h2>
+          <p class="lede">Choisissez ce qui apparaît sur la page d'accueil et dans quel ordre vos visiteurs la découvrent.</p>
+        </div>
+      </div>
+      <a href="{% url 'accueil' %}" target="_blank" class="btn btn--outline-dark btn--sm">👁️ Voir l'accueil</a>
+    </div>
+
+    {% for message in messages %}
+      <div class="alerte alerte--{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+
+    <datalist id="pages-site">
+      {% for nom, url in pages_site %}<option value="{{ url }}">{{ nom }}</option>{% endfor %}
+    </datalist>
+
+    <form method="post" class="admin-editor-form" novalidate>
+      {% csrf_token %}
+
+      <div class="admin-card">
+        <div class="admin-card__header">
+          <h3 class="admin-card__title">1 · Présentation courte</h3>
+        </div>
+        <div class="admin-card__body">
+          <div class="form__field">
+            <label for="{{ form.presentation_titre.id_for_label }}" class="form-label">Titre de la présentation</label>
+            {{ form.presentation_titre }}
+            {% for e in form.presentation_titre.errors %}<p class="erreur">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="form__field">
+            <label for="{{ form.presentation_courte.id_for_label }}" class="form-label">Texte de présentation</label>
+            {{ form.presentation_courte }}
+            <p class="form-help">Deux ou trois phrases. Laissé vide, l'accueil reprend automatiquement le début de la biographie.</p>
+            {% for e in form.presentation_courte.errors %}<p class="erreur">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card__header">
+          <h3 class="admin-card__title">2 · Tribune à la une</h3>
+        </div>
+        <div class="admin-card__body">
+          <div class="form__field">
+            <label for="{{ form.tribune_une.id_for_label }}" class="form-label">Publication mise en avant</label>
+            {{ form.tribune_une }}
+            <p class="form-help">Affichée en grand, tout en haut de l'accueil. Seules les publications <strong>en ligne</strong> apparaissent dans la liste.</p>
+            {% for e in form.tribune_une.errors %}<p class="erreur">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card__header">
+          <h3 class="admin-card__title">3 · Accès directs (3 cartes)</h3>
+        </div>
+        <div class="admin-card__body">
+          <p class="form-help" style="margin-top:0">Trois raccourcis mis en avant sur l'accueil. Pour le lien, choisissez une page dans la liste ou collez une adresse. Une carte sans libellé ou sans lien n'est pas affichée.</p>
+
+          {% for n in "123" %}
+            {% if n == "1" %}{% with lib=form.acces1_libelle sous=form.acces1_soustitre lien=form.acces1_lien %}
+            <fieldset class="admin-subcard">
+              <legend>Carte 1</legend>
+              <div class="form-grid-2">
+                <div class="form__field"><label for="{{ lib.id_for_label }}" class="form-label">Libellé</label>{{ lib }}</div>
+                <div class="form__field"><label for="{{ lien.id_for_label }}" class="form-label">Lien</label>{{ lien }}</div>
+              </div>
+              <div class="form__field"><label for="{{ sous.id_for_label }}" class="form-label">Sous-titre (facultatif)</label>{{ sous }}</div>
+            </fieldset>
+            {% endwith %}{% endif %}
+            {% if n == "2" %}{% with lib=form.acces2_libelle sous=form.acces2_soustitre lien=form.acces2_lien %}
+            <fieldset class="admin-subcard">
+              <legend>Carte 2</legend>
+              <div class="form-grid-2">
+                <div class="form__field"><label for="{{ lib.id_for_label }}" class="form-label">Libellé</label>{{ lib }}</div>
+                <div class="form__field"><label for="{{ lien.id_for_label }}" class="form-label">Lien</label>{{ lien }}</div>
+              </div>
+              <div class="form__field"><label for="{{ sous.id_for_label }}" class="form-label">Sous-titre (facultatif)</label>{{ sous }}</div>
+            </fieldset>
+            {% endwith %}{% endif %}
+            {% if n == "3" %}{% with lib=form.acces3_libelle sous=form.acces3_soustitre lien=form.acces3_lien %}
+            <fieldset class="admin-subcard">
+              <legend>Carte 3</legend>
+              <div class="form-grid-2">
+                <div class="form__field"><label for="{{ lib.id_for_label }}" class="form-label">Libellé</label>{{ lib }}</div>
+                <div class="form__field"><label for="{{ lien.id_for_label }}" class="form-label">Lien</label>{{ lien }}</div>
+              </div>
+              <div class="form__field"><label for="{{ sous.id_for_label }}" class="form-label">Sous-titre (facultatif)</label>{{ sous }}</div>
+            </fieldset>
+            {% endwith %}{% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card__header">
+          <h3 class="admin-card__title">4 · Sections visibles sur l'accueil</h3>
+        </div>
+        <div class="admin-card__body">
+          <p class="form-help" style="margin-top:0">Décochez une section pour la masquer de l'accueil (le contenu n'est pas supprimé, il reste accessible depuis son onglet).</p>
+          <label class="admin-toggle">{{ form.afficher_chiffres }} <span>Chiffres clés</span></label>
+          <label class="admin-toggle">{{ form.afficher_expertise }} <span>Domaines d'expertise</span></label>
+          <label class="admin-toggle">{{ form.afficher_fonctions }} <span>Fonctions récentes</span></label>
+          <label class="admin-toggle">{{ form.afficher_actualites }} <span>Dernières actualités</span></label>
+        </div>
+        <div class="admin-card__footer">
+          <a href="{% url 'admin_dashboard' %}" class="btn btn--outline">Annuler</a>
+          <button type="submit" class="btn btn--primary">Enregistrer l'accueil</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
