@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Sauvegarde quotidienne de la base et des médias, conservée 35 jours.
-# Planifiée par cron (voir le guide) :
-#   0 3 * * * /opt/portfolio/deploy/ovh/sauvegarde.sh >> /var/log/portfolio-sauvegarde.log 2>&1
 set -euo pipefail
 
 cd "$(dirname "$0")"

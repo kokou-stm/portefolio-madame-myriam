@@ -7,7 +7,6 @@
 <section class="section admin-editor-section">
   <div class="wrap wrap--wide">
 
-    <!-- En-tête de l'éditeur -->
     <div class="admin-editor-header">
       <div class="admin-editor-header__meta">
         <a href="{% url 'admin_dashboard' %}" class="admin-back-btn">
@@ -35,11 +34,9 @@
       {% csrf_token %}
 
       <div class="admin-editor-grid">
-        
-        <!-- Colonne Principale (Contenu & Rédaction) -->
+
         <div class="admin-editor-main">
-          
-          <!-- Carte : Informations Générales -->
+
           <div class="admin-card">
             <div class="admin-card__header">
               <h3 class="admin-card__title">
@@ -80,7 +77,6 @@
             </div>
           </div>
 
-          <!-- Carte : Rédaction du Texte -->
           <div class="admin-card">
             <div class="admin-card__header">
               <h3 class="admin-card__title">
@@ -89,8 +85,7 @@
               </h3>
             </div>
             <div class="admin-card__body">
-              
-              <!-- Résumé (ex-Chapô) -->
+
               <div class="form__field">
                 <div class="form-label-row">
                   <label for="{{ form.chapo.id_for_label }}" class="form-label">{{ form.chapo.label }}</label>
@@ -100,7 +95,6 @@
                 {% for erreur in form.chapo.errors %}<p class="erreur">{{ erreur }}</p>{% endfor %}
               </div>
 
-              <!-- Corps de l'article -->
               <div class="form__field">
                 <div class="form-label-row">
                   <label for="{{ form.contenu.id_for_label }}" class="form-label">
@@ -109,7 +103,6 @@
                   <span class="form-stats" id="editor-stats">0 mot • 0 caractère</span>
                 </div>
 
-                <!-- Barre d'outils Markdown -->
                 <div class="markdown-toolbar">
                   <button type="button" class="toolbar-btn" data-tag="**" title="Gras">
                     <strong>B</strong>
@@ -143,10 +136,8 @@
 
         </div>
 
-        <!-- Colonne Latérale (Paramètres & Médias) -->
         <div class="admin-editor-sidebar">
-          
-          <!-- Carte : Options de Parution -->
+
           <div class="admin-card">
             <div class="admin-card__header">
               <h3 class="admin-card__title">
@@ -155,7 +146,7 @@
               </h3>
             </div>
             <div class="admin-card__body">
-              
+
               <div class="form__field">
                 <label for="{{ form.publie_le.id_for_label }}" class="form-label">{{ form.publie_le.label }}</label>
                 {{ form.publie_le }}
@@ -175,7 +166,6 @@
             </div>
           </div>
 
-          <!-- Carte : Visuel d'illustration -->
           <div class="admin-card">
             <div class="admin-card__header">
               <h3 class="admin-card__title">
@@ -184,7 +174,7 @@
               </h3>
             </div>
             <div class="admin-card__body">
-              
+
               {% if article and article.image %}
                 <div class="admin-preview-box">
                   <img src="{{ article.image.url }}" alt="Illustration actuelle" class="admin-preview-img">
@@ -211,7 +201,6 @@
             </div>
           </div>
 
-          <!-- Carte : Actions de validation -->
           <div class="admin-card admin-card--actions">
             <button type="submit" class="btn btn--gold btn--full btn--lg">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
@@ -229,7 +218,6 @@
   </div>
 </section>
 
-<!-- Script interactif pour la barre d'outils Markdown et statistiques -->
 <script>
 document.addEventListener("DOMContentLoaded", function() {
   const textarea = document.getElementById("editor-contenu");
@@ -249,7 +237,6 @@ document.addEventListener("DOMContentLoaded", function() {
   textarea.addEventListener("input", updateStats);
   updateStats();
 
-  // Gestion des boutons Markdown
   document.querySelectorAll(".toolbar-btn").forEach(btn => {
     btn.addEventListener("click", function(e) {
       e.preventDefault();

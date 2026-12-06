@@ -4,7 +4,6 @@
 
 {% block contenu %}
 
-<!-- Hero d'En-tête Contact -->
 <section class="section section--contact-hero">
   <div class="wrap text-center">
     <span class="eyebrow eyebrow--gold">Secrétariat Officiel & Contact</span>
@@ -24,11 +23,9 @@
     {% endfor %}
 
     <div class="contact-v2-grid">
-      
-      <!-- Colonne de Gauche : Coordonnées & Réseaux Officiels -->
+
       <div class="contact-info-col">
-        
-        <!-- Carte Localisation -->
+
         {% if profil.localisation %}
           <div class="contact-info-card">
             <div class="contact-info-card__icon">
@@ -44,7 +41,6 @@
           </div>
         {% endif %}
 
-        <!-- Carte Email -->
         {% if profil.email %}
           <div class="contact-info-card">
             <div class="contact-info-card__icon">
@@ -60,7 +56,6 @@
           </div>
         {% endif %}
 
-        <!-- Carte Téléphone -->
         {% if profil.telephone %}
           <div class="contact-info-card">
             <div class="contact-info-card__icon">
@@ -75,12 +70,11 @@
           </div>
         {% endif %}
 
-        <!-- Bloc Réseaux Sociaux Officiels -->
         {% if profil.instagram or profil.twitter or profil.facebook or profil.tiktok or profil.linkedin %}
           <div class="contact-socials-block">
             <h3 class="contact-socials-block__title">Suivre l'actualité officielle</h3>
             <p class="contact-socials-block__desc">Retrouvez les interventions, discours et événements sur les canaux officiels :</p>
-            
+
             <div class="contact-socials-grid">
               {% if profil.instagram %}
                 <a href="{{ profil.instagram }}" target="_blank" rel="noopener noreferrer" class="social-card social-card--instagram">
@@ -159,7 +153,6 @@
 
       </div>
 
-      <!-- Colonne de Droite : Formulaire Executive -->
       <div class="contact-form-card">
         <div class="contact-form-card__head">
           <h3>Formulaire de Contact</h3>

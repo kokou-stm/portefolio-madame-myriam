@@ -35,7 +35,6 @@
         </div>
         <div class="admin-card__body">
 
-          <!-- Téléversement d'image -->
           <div class="form__field">
             <label for="{{ form.image.id_for_label }}" class="form-label">
               Fichier image (Téléversement)
@@ -49,7 +48,6 @@
             {% for erreur in form.image.errors %}<p class="erreur">{{ erreur }}</p>{% endfor %}
           </div>
 
-          <!-- Légende -->
           <div class="form__field">
             <label for="{{ form.legende.id_for_label }}" class="form-label">
               Légende / Description de la photo
@@ -58,7 +56,6 @@
             {% for erreur in form.legende.errors %}<p class="erreur">{{ erreur }}</p>{% endfor %}
           </div>
 
-          <!-- Date & Ordre -->
           <div class="form__row form__row--2col">
             <div class="form__field">
               <label for="{{ form.date.id_for_label }}" class="form-label">
@@ -76,7 +73,6 @@
             </div>
           </div>
 
-          <!-- Crédits et Licence -->
           <div class="form__row form__row--2col">
             <div class="form__field">
               <label for="{{ form.credit.id_for_label }}" class="form-label">

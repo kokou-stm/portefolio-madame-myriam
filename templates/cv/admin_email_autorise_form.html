@@ -35,7 +35,6 @@
         </div>
         <div class="admin-card__body">
 
-          <!-- E-mail -->
           <div class="form__field">
             <label for="{{ form.email.id_for_label }}" class="form-label">
               Adresse e-mail à autoriser <span class="req">*</span>
@@ -45,7 +44,6 @@
             {% for erreur in form.email.errors %}<p class="erreur">{{ erreur }}</p>{% endfor %}
           </div>
 
-          <!-- Nom / Titulaire -->
           <div class="form__field">
             <label for="{{ form.nom_utilisateur.id_for_label }}" class="form-label">
               Nom du titulaire / Fonction (facultatif)

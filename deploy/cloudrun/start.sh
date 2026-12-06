@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Démarrage d'une instance Cloud Run : Gunicorn uniquement.
 set -euo pipefail
 
 if [ -z "${EMAIL_HOST_USER:-}" ] || [ -z "${EMAIL_HOST_PASSWORD:-}" ]; then
@@ -12,8 +11,6 @@ if [ -z "${GS_BUCKET_NAME:-}" ]; then
   echo "  éphémère de l'instance et disparaîtraient à son arrêt."
 fi
 
-# Une instance Cloud Run traite les requêtes en parallèle via les threads ;
-# timeout 0 : c'est Cloud Run qui borne la durée des requêtes.
 exec gunicorn config.wsgi:application \
   --bind=0.0.0.0:"${PORT:-8080}" \
   --workers 1 \

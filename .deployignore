@@ -1,6 +1,3 @@
-# Fichiers exclus du paquet envoyé à Azure.
-# Le CV source ne doit jamais quitter le poste : il contient l'adresse du
-# domicile et les téléphones personnels, absents du site publié.
 *.docx
 *.doc
 *.pdf

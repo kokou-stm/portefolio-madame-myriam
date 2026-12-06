@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Job Cloud Run `portfolio-migrate` : exécuté une fois par déploiement, avant
-# la mise à jour du service. Mêmes étapes que startup.sh côté Azure.
 set -euo pipefail
 
 echo "→ Migrations"

@@ -4,7 +4,6 @@ from django.core.management.base import BaseCommand
 from cv.models import Video
 
 VIDEOS = [
-    # 🏛️ Travail parlementaire
     {
         "titre": "Travaux et prise de fonction à l'Assemblée nationale du Togo",
         "youtube_url": "https://youtu.be/WYNlAAVOexc",
@@ -33,7 +32,6 @@ VIDEOS = [
         "legende": "Extrait d'intervention parlementaire",
     },
 
-    # 🏥 Protection sociale & AMU
     {
         "titre": "Bilan de l'INAM et déploiement de l'Assurance Maladie Universelle (AMU)",
         "youtube_url": "https://youtu.be/qoXl_UFPm1c",
@@ -62,7 +60,6 @@ VIDEOS = [
         "legende": "Explication sur la couverture maladie universelle",
     },
 
-    # 🌱 Jeunesse & Développement
     {
         "titre": "Accompagnement des jeunes entrepreneurs et projets FAIEJ",
         "youtube_url": "https://youtu.be/rouA7JqWPgk",
@@ -91,7 +88,6 @@ VIDEOS = [
         "legende": "Mobilisation citoyenne et volontariat des jeunes bacheliers",
     },
 
-    # 🎙️ Discours & Événements
     {
         "titre": "Allocution officielle et cérémonies publiques",
         "youtube_url": "https://youtube.com/shorts/W1bhSdrZ2jo",
@@ -118,7 +114,6 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        # L'administration fait foi : amorçage de base vierge uniquement.
         if options["reset"]:
             supprimes, _ = Video.objects.all().delete()
             self.stdout.write(self.style.WARNING(f"--reset : {supprimes} objets supprimés."))

@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Préparation unique du projet Google Cloud pour le portfolio.
-# À lancer une seule fois, depuis la racine du dépôt :
-#   bash deploy/cloudrun/setup-gcp.sh
-#
-# Compte et projet sont fixés pour ce seul script (variables CLOUDSDK_*) :
-# la configuration gcloud active du poste n'est pas modifiée.
 set -euo pipefail
 
 export CLOUDSDK_CORE_ACCOUNT="ablamawunyosekpona@gmail.com"
@@ -54,11 +48,9 @@ gcloud iam service-accounts describe "$RUNTIME_SA" >/dev/null 2>&1 \
 gcloud iam service-accounts describe "$DEPLOY_SA" >/dev/null 2>&1 \
   || gcloud iam service-accounts create "$DEPLOY_SA_NAME" --display-name "Portfolio — déploiement GitHub Actions"
 
-# Exécution : lire les secrets, écrire dans le bucket des médias. Rien d'autre.
 gcloud storage buckets add-iam-policy-binding "gs://${BUCKET}" \
   --member "serviceAccount:${RUNTIME_SA}" --role roles/storage.objectAdmin >/dev/null
 
-# Déploiement : publier des images, gérer Cloud Run, agir en tant que compte d'exécution.
 for ROLE in roles/run.admin roles/artifactregistry.writer; do
   gcloud projects add-iam-policy-binding "$PROJECT_ID" \
     --member "serviceAccount:${DEPLOY_SA}" --role "$ROLE" --condition None >/dev/null

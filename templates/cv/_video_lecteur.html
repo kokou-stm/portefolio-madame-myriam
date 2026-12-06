@@ -1,11 +1,5 @@
-{% comment %}
-  Lecteur d'une carte vidéo de la galerie.
-  Fichier téléversé : lecteur natif. Lien YouTube : vignette, puis iframe au clic.
-  Paramètre : taille_bouton (diamètre du bouton de lecture, en pixels).
-{% endcomment %}
 {% if video.fichier %}
 <div class="video-card__player video-card__player--fichier">
-  {# Sans image d'aperçu, « #t=0.1 » fait afficher la première image (Safari). #}
   <video controls playsinline preload="metadata" aria-label="{{ video.titre }}"{% if video.vignette %} poster="{{ video.vignette.url }}"{% endif %}>
     <source src="{{ video.fichier.url }}{% if not video.vignette %}#t=0.1{% endif %}">
     Votre navigateur ne peut pas lire cette vidéo.

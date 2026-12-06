@@ -36,7 +36,6 @@ class ProfilAdmin(admin.ModelAdmin):
     )
 
     def has_add_permission(self, request):
-        # Un profil unique : on édite celui qui existe déjà.
         return not Profil.objects.exists()
 
 
@@ -181,8 +180,6 @@ class ArticleAdmin(admin.ModelAdmin):
         self.message_user(request, f"{n} publication(s) retirée(s) du site.")
 
     def has_delete_permission(self, request, obj=None):
-        # Un article ne se supprime jamais : on le retire du site avec l'action
-        # « Repasser en brouillon », ce qui permet de le réactiver ensuite.
         return False
 
 
@@ -253,8 +250,6 @@ class AppareilDeConfianceAdmin(admin.ModelAdmin):
     )
     search_fields = ("user__email", "user__username", "adresse_ip", "user_agent")
     readonly_fields = ("jeton", "cree_le", "derniere_connexion_le")
-    # Révoquer un appareil = le supprimer ici ; la prochaine connexion
-    # depuis cet appareil redemandera un code de validation.
 
 
 @admin.register(Message)

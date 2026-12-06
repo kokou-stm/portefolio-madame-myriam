@@ -56,7 +56,6 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        # L'administration fait foi : amorçage de base vierge uniquement.
         livrees = Photo.objects.filter(fichier_statique__gt="")
         if options["reset"]:
             supprimes, _ = livrees.delete()

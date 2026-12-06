@@ -1,7 +1,5 @@
 name: Deploy Portfolio to Google Cloud Run
 
-# Déclenchement manuel uniquement : le déploiement Azure (deploy.yml) reste
-# celui qui part à chaque push. Onglet Actions → « Run workflow ».
 on:
   workflow_dispatch:
 
@@ -26,8 +24,6 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # Aucune clé de compte de service stockée dans GitHub : GitHub prouve son
-      # identité à Google par OIDC, limité à ce dépôt (voir setup-gcp.sh).
       - name: Google Cloud Auth
         uses: google-github-actions/auth@v2
         with:
@@ -45,7 +41,6 @@ jobs:
           docker build -f deploy/cloudrun/Dockerfile -t "${IMAGE}" .
           docker push "${IMAGE}"
 
-      # Migrations et amorçage une seule fois, avant de basculer le trafic.
       - name: Run migrations job
         run: |
           gcloud run jobs deploy "${JOB}" \

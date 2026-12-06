@@ -1,13 +1,9 @@
-/* Galerie — apparition au défilement + agrandissement au clic.
-   Sans dépendance externe. Se dégrade proprement : si JavaScript est absent,
-   les images restent visibles et cliquables (elles ouvrent leur source). */
 (function () {
   "use strict";
 
   var animationsReduites = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var items = Array.prototype.slice.call(document.querySelectorAll(".galerie__item[data-src]"));
 
-  /* 1. Apparition en fondu, décalée d'un item à l'autre. */
   if (animationsReduites || !("IntersectionObserver" in window)) {
     items.forEach(function (el) { el.classList.add("est-visible"); });
   } else {
@@ -22,7 +18,6 @@
     items.forEach(function (el) { observateur.observe(el); });
   }
 
-  /* 2. Agrandissement (lightbox). */
   var boite = document.getElementById("lightbox");
   if (!boite) return;
 
@@ -55,7 +50,6 @@
     }
 
     boite.hidden = false;
-    // Forcer un reflow avant d'ajouter la classe pour que la transition parte.
     void boite.offsetWidth;
     boite.classList.add("est-ouvert");
     document.body.style.overflow = "hidden";

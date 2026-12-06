@@ -1,10 +1,7 @@
-# Le CV source ne doit jamais entrer dans l'image (adresse et téléphones perso).
 *.docx
 *.doc
 *.pdf
 
-# Les secrets locaux ne doivent jamais entrer dans l'image : la prod reçoit
-# ses variables via les secrets GitHub Actions.
 .env
 *.env
 

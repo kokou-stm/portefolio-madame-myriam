@@ -7,7 +7,6 @@
 <section class="section admin-editor-section">
   <div class="wrap wrap--narrow">
 
-    <!-- En-tête de l'éditeur -->
     <div class="admin-editor-header">
       <div class="admin-editor-header__meta">
         <a href="{% url 'admin_dashboard' %}" class="admin-back-btn">
@@ -45,7 +44,6 @@
         </div>
         <div class="admin-card__body">
 
-          <!-- Titre de la vidéo -->
           <div class="form__field">
             <label for="{{ form.titre.id_for_label }}" class="form-label">
               {{ form.titre.label }} <span class="req">*</span>
@@ -56,7 +54,6 @@
 
           <p class="form-help"><strong>Source de la vidéo</strong> <span class="req">*</span> : collez un lien YouTube <em>ou</em> téléversez un fichier, pas les deux.</p>
 
-          <!-- Option 1 : lien YouTube -->
           <div class="form__field">
             <label for="{{ form.youtube_url.id_for_label }}" class="form-label">
               Option 1 — {{ form.youtube_url.label }}
@@ -66,7 +63,6 @@
             {% for erreur in form.youtube_url.errors %}<p class="erreur">{{ erreur }}</p>{% endfor %}
           </div>
 
-          <!-- Option 2 : fichier téléversé -->
           <div class="form__field">
             <label for="{{ form.fichier.id_for_label }}" class="form-label">
               Option 2 — {{ form.fichier.label }}
@@ -85,7 +81,6 @@
             {% for erreur in form.vignette.errors %}<p class="erreur">{{ erreur }}</p>{% endfor %}
           </div>
 
-          <!-- Thématique & Format -->
           <div class="form__row form__row--2col">
             <div class="form__field">
               <label for="{{ form.thematique.id_for_label }}" class="form-label">
@@ -104,7 +99,6 @@
             </div>
           </div>
 
-          <!-- Format Short & Ordre -->
           <div class="form__row form__row--2col">
             <div class="form__field form__field--checkbox">
               <label class="form-checkbox-label">
@@ -123,7 +117,6 @@
             </div>
           </div>
 
-          <!-- Légende / Description -->
           <div class="form__field">
             <label for="{{ form.legende.id_for_label }}" class="form-label">
               Légende / Description (facultatif)
@@ -153,7 +146,6 @@
     var TAILLE_MAX = {{ form.TAILLE_MAX_VIDEO }};
     var FORMATS = ['mp4', 'webm', 'mov', 'm4v'];
 
-    // Refuser tout de suite ce que le serveur refuserait après un long envoi.
     form.addEventListener('submit', function (e) {
       var champ = form.querySelector('input[type="file"][name="fichier"]');
       var fichier = champ && champ.files[0];
@@ -177,7 +169,6 @@
         : 'Enregistrement…';
     });
 
-    // Retour arrière du navigateur : la page revient du cache, bouton bloqué.
     window.addEventListener('pageshow', function () {
       bouton.disabled = false;
       bouton.textContent = libelleBouton;

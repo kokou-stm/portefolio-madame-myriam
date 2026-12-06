@@ -16,13 +16,13 @@
     <div class="bio">
       <div class="bio__speaker-card">
         <span class="speaker-card__eyebrow">INTERVENANTE OFFICIELLE</span>
-        
+
         <div class="speaker-card__medallion">
           <img src="{% if profil.photo %}{{ profil.photo.url }}{% else %}{% static 'img/galerie/portrait-gouvernement.jpg' %}{% endif %}" alt="Portrait de {{ profil.nom }}">
         </div>
 
         <h3 class="speaker-card__name">Hon. {{ profil.nom }}</h3>
-        
+
         <div class="speaker-card__roles">
           <p class="speaker-card__role speaker-card__role--primary">
             Vice-Présidente de l'Assemblée nationale du Togo

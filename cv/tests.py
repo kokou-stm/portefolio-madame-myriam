@@ -216,7 +216,6 @@ class GalerieTest(TestCase):
     def test_toutes_les_photos_libres_sont_creditees(self):
         from django.core.management import call_command
         call_command("charger_galerie", verbosity=0)
-        # Une image sous licence Creative Commons doit toujours porter un crédit.
         for photo in Photo.objects.exclude(licence=""):
             self.assertTrue(
                 photo.credit, f"La photo « {photo.legende} » n'a pas de crédit"

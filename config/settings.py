@@ -13,10 +13,8 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 import os
 from pathlib import Path
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Chargement des variables d'environnement locales (.env) si présent
 env_file = BASE_DIR / ".env"
 if env_file.exists():
     with open(env_file, "r") as f:
@@ -27,16 +25,11 @@ if env_file.exists():
                 os.environ.setdefault(k.strip(), v.strip().strip("'\""))
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY",
     "django-insecure-v1a39l4$=vp$&7q_l(t0g^d$l2@dsb^2z_a=nw@+a=r1$hq&@y",
 )
 
-# SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
@@ -45,10 +38,6 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 if not DEBUG:
-    # Durcissement HTTPS activé par défaut. À désactiver (DJANGO_HTTPS=0)
-    # lorsque l'hébergeur ne termine pas le TLS — par exemple Azure Container
-    # Instances servi en HTTP : sinon la redirection SSL boucle et les cookies
-    # sécurisés, jamais émis en clair, cassent la connexion à l'admin.
     _https = os.environ.get("DJANGO_HTTPS", "1") == "1"
     SECURE_SSL_REDIRECT = _https
     SESSION_COOKIE_SECURE = _https
@@ -59,8 +48,6 @@ if not DEBUG:
         SECURE_HSTS_PRELOAD = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
-
-# Application definition
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -75,7 +62,6 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    # Sert les fichiers statiques sans serveur web dédié devant Gunicorn.
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -106,12 +92,6 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
-# Database
-# https://docs.djangoproject.com/en/6.0/ref/settings/#databases
-
-# Sur Azure App Service, seul /home est monté en persistant : la base SQLite et
-# les fichiers téléversés doivent y résider, sinon ils disparaissent à chaque
-# redémarrage. DATABASE_URL prend le pas s'il est défini (PostgreSQL).
 DONNEES_PERSISTANTES = Path(os.environ.get("DJANGO_DATA_DIR", BASE_DIR))
 
 DATABASES = {
@@ -125,16 +105,11 @@ DATABASES = {
 if os.environ.get("DATABASE_URL"):
     import dj_database_url
 
-    # SSL imposé par défaut (Azure, Cloud Run). DATABASE_SSL_REQUIRE=0 laisse
-    # libpq négocier (« prefer ») : cas de la connexion interne Render.
     DATABASES['default'] = dj_database_url.config(
         conn_max_age=600,
         ssl_require=os.environ.get("DATABASE_SSL_REQUIRE", "1") != "0",
     )
 
-
-# Password validation
-# https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -152,9 +127,6 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
-# Internationalization
-# https://docs.djangoproject.com/en/6.0/topics/i18n/
-
 LANGUAGE_CODE = 'fr-fr'
 
 TIME_ZONE = 'Africa/Lome'
@@ -164,9 +136,6 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.0/howto/static-files/
-
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
@@ -174,10 +143,6 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = 'media/'
 MEDIA_ROOT = DONNEES_PERSISTANTES / 'media'
 
-# En production : empreinte dans le nom de fichier + compression (cache
-# navigateur sûr et durable). En développement et pendant les tests, on garde le
-# stockage simple : le stockage à manifeste exige un collectstatic à jour et
-# ferait échouer `{% static %}` dès qu'un fichier est ajouté sans le relancer.
 _staticfiles_backend = (
     "django.contrib.staticfiles.storage.StaticFilesStorage"
     if DEBUG
@@ -189,19 +154,13 @@ STORAGES = {
     "staticfiles": {"BACKEND": _staticfiles_backend},
 }
 
-# Cloud Run : disque éphémère, les médias partent dans un bucket Cloud Storage.
-# Inactif tant que GS_BUCKET_NAME n'est pas défini (Azure et poste local).
 if os.environ.get("GS_BUCKET_NAME"):
     STORAGES["default"] = {
         "BACKEND": "storages.backends.gcloud.GoogleCloudStorage",
         "OPTIONS": {
             "bucket_name": os.environ["GS_BUCKET_NAME"],
-            # Bucket en accès uniforme, lecture publique accordée par IAM :
-            # pas d'ACL par objet ni d'URL signée.
             "default_acl": None,
             "querystring_auth": False,
-            # Comme sur disque : un nom déjà pris reçoit un suffixe au lieu
-            # d'écraser l'image existante.
             "file_overwrite": False,
         },
     }
@@ -209,14 +168,10 @@ if os.environ.get("GS_BUCKET_NAME"):
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-# Configuration du serveur d'envoi d'e-mails SMTP (Gmail)
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-# Identifiants fournis par l'hébergeur (secrets GitHub Actions en production).
-# Aucune valeur de repli : un secret manquant doit se voir, pas s'envoyer avec
-# un compte codé en dur dans le dépôt.
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.environ.get(
@@ -225,9 +180,6 @@ DEFAULT_FROM_EMAIL = os.environ.get(
 )
 
 
-# Par défaut, Django n'écrit les tracebacks sur la console que si DEBUG est
-# actif : en production une erreur 500 n'apparaît nulle part. On les renvoie
-# vers stdout, que l'hébergeur collecte.
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -245,8 +197,6 @@ LOGGING = {
     },
     "loggers": {
         "django": {"handlers": ["console"], "level": "INFO"},
-        # Journal de l'application (refus de formulaire, etc.), visible dans
-        # les logs de l'hébergeur.
         "cv": {"handlers": ["console"], "level": "INFO", "propagate": False},
         "django.request": {
             "handlers": ["console"],

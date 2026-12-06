@@ -24,10 +24,6 @@ class Command(BaseCommand):
         else:
             call_command("charger_cv")
 
-        # Commandes idempotentes (update_or_create, ou amorçage seulement si la
-        # table est vide), rejouées à chaque déploiement pour propager les mises
-        # à jour de contenu sans écraser les entrées créées depuis
-        # l'administration. La purge n'a lieu que sur --reset explicite.
         call_command("charger_realisations")
         call_command("charger_galerie")
         call_command("charger_articles")
@@ -35,9 +31,6 @@ class Command(BaseCommand):
 
         Utilisateur = get_user_model()
 
-        # Amorçage de la Whitelist 2FA et des comptes autorisés.
-        # Doit rester avant toute sortie anticipée : la connexion à
-        # l'administration en dépend.
         from cv.models import EmailAutorise
         emails_defaut = [
             ("myriam.dossou@yahoo.fr", "Myriam DOSSOU-D’ALMEIDA"),
@@ -45,9 +38,6 @@ class Command(BaseCommand):
             ("fabricesassou@gmail.com", "Fabrice SASSOU"),
             ("contact@myriamdossou.com", "Cabinet Officiel"),
         ]
-        # Mot de passe des comptes créés au premier amorçage. Jamais appliqué à
-        # un compte existant : tiré au hasard et affiché si aucun secret n'est
-        # fourni, plutôt que codé en dur dans le dépôt.
         motdepasse_amorcage = os.environ.get("DJANGO_SEED_PASSWORD")
 
         for em_str, nom in emails_defaut:
@@ -74,7 +64,6 @@ class Command(BaseCommand):
                 u.is_staff = True
                 u.save()
 
-        # Superutilisateur optionnel, piloté par variables d'environnement.
         identifiant = os.environ.get("DJANGO_ADMIN_USER")
         motdepasse = os.environ.get("DJANGO_ADMIN_PASSWORD")
 
@@ -83,7 +72,6 @@ class Command(BaseCommand):
             return
 
         if Utilisateur.objects.filter(username=identifiant).exists():
-            # Le mot de passe a pu être changé depuis l'admin : on n'y touche pas.
             self.stdout.write(f"Le compte « {identifiant} » existe déjà.")
             return
 

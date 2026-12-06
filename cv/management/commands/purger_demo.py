@@ -27,7 +27,6 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        # Retrait du site sans suppression : les articles ne sont jamais effacés.
         nombre = (
             Article.objects.filter(titre__in=TITRES_DEMO, statut=Article.PUBLIE)
             .update(statut=Article.BROUILLON)

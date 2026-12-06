@@ -122,7 +122,6 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        # L'administration fait foi : amorçage de base vierge uniquement.
         if options["reset"]:
             supprimes, _ = Realisation.objects.all().delete()
             self.stdout.write(self.style.WARNING(f"--reset : {supprimes} objets supprimés."))

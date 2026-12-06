@@ -25,7 +25,6 @@ missions de terrain.{% endblock %}
       <p class="lede">Retrouvez les prises de parole, déclarations officielles et reportages de terrain de {{ profil.nom|default:"Myriam Dossou d'Almeida" }}, classés par thématique.</p>
     </div>
 
-    <!-- Onglets de filtres par thématique -->
     <nav class="filtres filtres--centre" aria-label="Filtrer les vidéos par thématique">
       <a class="filtres__lien {% if not thematique_active %}est-actif{% endif %}" href="{% url 'galerie' %}">
         Toutes les vidéos
@@ -38,7 +37,6 @@ missions de terrain.{% endblock %}
       {% endfor %}
     </nav>
 
-    <!-- SECTION 1 : FORMATS COMPACTS (3 par ligne) -->
     {% if shorts %}
     <div class="visiotheque-groupe">
       <div class="shorts-grid">
@@ -72,7 +70,6 @@ missions de terrain.{% endblock %}
     </div>
     {% endif %}
 
-    <!-- SECTION 2 : VIDÉOS LARGES / REPORTAGES (2 par ligne) -->
     {% if videos_longues %}
     <div class="visiotheque-groupe">
       <div class="videos-longues-grid">
@@ -110,7 +107,6 @@ missions de terrain.{% endblock %}
     <p class="note-vide">Aucune vidéo disponible pour cette thématique pour le moment.</p>
     {% endif %}
 
-    <!-- Galerie Photos -->
     <div class="galerie-head" id="photos">
       <h2>Galerie photos</h2>
       <p class="lede">Retrouvez les moments forts de l'action publique et de l'engagement terrain en images.</p>
@@ -166,11 +162,9 @@ missions de terrain.{% endblock %}
     var lecteursYoutube = document.querySelectorAll('.video-card__player[data-embed-url]');
     var videosFichier = document.querySelectorAll('.video-card__player--fichier video');
 
-    // Vignette d'origine de chaque lecteur YouTube, restaurée à l'arrêt.
     var vignettes = new Map();
     lecteursYoutube.forEach(function (lecteur) { vignettes.set(lecteur, lecteur.innerHTML); });
 
-    // Une seule vidéo à la fois, qu'elle vienne de YouTube ou d'un fichier.
     function arreterLesAutres(sauf) {
       lecteursYoutube.forEach(function (lecteur) {
         if (lecteur !== sauf && lecteur.querySelector('iframe')) {

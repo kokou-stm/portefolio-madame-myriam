@@ -248,10 +248,6 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        # L'administration fait foi : ces articles ne sont qu'un amorçage de
-        # base vierge. Dès qu'un article existe, la commande ne touche plus à
-        # rien — ni réécriture d'un texte corrigé en ligne, ni résurrection
-        # d'un article supprimé depuis l'administration.
         if options["reset"]:
             supprimes, _ = Article.objects.all().delete()
             self.stdout.write(self.style.WARNING(f"--reset : {supprimes} objets supprimés."))

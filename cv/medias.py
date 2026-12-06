@@ -35,7 +35,6 @@ def servir_media(request, path):
     plage = PLAGE.match(request.headers.get("Range", "").strip())
     if not plage or plage.groups() == ("", ""):
         reponse = serve(request, path, document_root=settings.MEDIA_ROOT)
-        # Annonce au navigateur qu'il peut demander des morceaux du fichier.
         reponse["Accept-Ranges"] = "bytes"
         return reponse
 
@@ -49,7 +48,6 @@ def servir_media(request, path):
     taille = os.path.getsize(chemin)
     debut_txt, fin_txt = plage.groups()
     if debut_txt == "":
-        # « bytes=-N » : les N derniers octets.
         debut, fin = max(taille - int(fin_txt), 0), taille - 1
     else:
         debut = int(debut_txt)

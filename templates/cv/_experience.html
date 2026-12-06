@@ -1,7 +1,3 @@
-{% comment %}
-Une fiche du parcours. Partagée par l'accueil et la page Parcours pour que les
-deux ne puissent pas diverger. Attend `experience`.
-{% endcomment %}
 <li class="parcours__item {% if experience.en_cours %}parcours__item--actuel{% endif %}">
   <div class="parcours__pastille" aria-hidden="true">
     <span>{{ experience.annee_debut }}</span>
