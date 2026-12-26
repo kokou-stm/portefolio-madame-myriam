@@ -4,6 +4,8 @@
 {% block title %}Biographie — {{ profil.nom }}{% endblock %}
 {% block description %}Biographie de {{ profil.nom }}, {{ profil.titre }}.{% endblock %}
 
+{% block portrait_credit %}{% if profil.photo %}{{ block.super }}{% endif %}{% endblock %}
+
 {% block contenu %}
 
 <section class="section">
@@ -18,7 +20,7 @@
         <span class="speaker-card__eyebrow">INTERVENANTE OFFICIELLE</span>
 
         <div class="speaker-card__medallion">
-          <img src="{% if profil.photo %}{{ profil.photo.url }}{% else %}{% static 'img/galerie/portrait-gouvernement.jpg' %}{% endif %}" alt="Portrait de {{ profil.nom }}">
+          <img src="{% if profil.photo %}{{ profil.photo.url }}{% else %}{% static 'img/galerie/myriam-dossou-dalmeida-portrait-institutionnel.webp' %}{% endif %}" alt="Portrait de {{ profil.nom }}">
         </div>
 
         <h3 class="speaker-card__name">Hon. {{ profil.nom }}</h3>

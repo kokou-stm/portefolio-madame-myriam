@@ -153,7 +153,7 @@
       {% else %}
         · <a href="{% url 'connexion_admin' %}" class="footer-admin-link">Espace Édition</a>
       {% endif %}
-      {% if profil.photo_credit %}<br>{{ profil.photo_credit }}{% endif %}
+      {% block portrait_credit %}{% if profil.photo_credit %}<br>{{ profil.photo_credit }}{% endif %}{% endblock %}
     </div>
   </div>
 </footer>
