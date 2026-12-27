@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load site_public %}
 
 {% block title %}Parcours — {{ profil.nom }}{% endblock %}
 
@@ -8,14 +9,14 @@
   <div class="wrap">
     <div class="section__head">
       <p class="eyebrow">Parcours</p>
-      <h2>Expériences professionnelles</h2>
+      <h1 class="page-title">Expériences professionnelles</h1>
       <p class="lede">De la souscription en assurance IARD à la direction d'un régime
         national d'assurance maladie, puis à la responsabilité gouvernementale et
         parlementaire.</p>
     </div>
     <ol class="parcours">
       {% for experience in experiences %}
-        {% include "cv/_experience.html" %}
+        {% include "cv/_experience.html" with principale=True %}
       {% empty %}
         <li><p class="lede">Contenu à venir.</p></li>
       {% endfor %}

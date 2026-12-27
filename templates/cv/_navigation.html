@@ -1,0 +1,32 @@
+{% load site_public %}
+{% with page_courante=request.resolver_match.url_name %}
+<a href="#contenu" class="skip">Aller au contenu</a>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a href="{% url 'accueil' %}" class="identity" aria-label="Accueil de {{ profil.nom }}">
+      <span class="monogram" aria-hidden="true">M<i>D</i></span>
+      <span>{{ profil.nom|nom_affiche|default:"Myriam Dossou-d’Almeida" }}</span>
+    </a>
+    <button class="menu-switch" type="button" aria-expanded="false" aria-controls="menu">
+      <span>Menu</span><i aria-hidden="true"></i>
+    </button>
+    <nav id="menu" aria-label="Navigation principale">
+      <a href="{% url 'accueil' %}" {% if page_courante == 'accueil' %}aria-current="page"{% endif %}>Accueil</a>
+      <details class="about {% if page_courante in 'biographie parcours realisations engagements' %}on{% endif %}">
+        <summary>À propos {% include 'cv/_chevron.html' %}</summary>
+        <div>
+          <a href="{% url 'biographie' %}" {% if page_courante == 'biographie' %}aria-current="page"{% endif %}>Biographie</a>
+          <a href="{% url 'parcours' %}" {% if page_courante == 'parcours' %}aria-current="page"{% endif %}>Parcours</a>
+          <a href="{% url 'realisations' %}" {% if page_courante == 'realisations' %}aria-current="page"{% endif %}>Réalisations</a>
+          <a href="{% url 'engagements' %}" {% if page_courante == 'engagements' %}aria-current="page"{% endif %}>Engagements</a>
+        </div>
+      </details>
+      {% if expertises_actives %}<a href="{% url 'accueil' %}#expertises">Expertises</a>{% endif %}
+      <a href="{% url 'publications' %}" {% if page_courante == 'publications' %}aria-current="page"{% elif page_courante == 'article' %}class="selected"{% endif %}>Publications</a>
+      {% if oara_active %}<a href="{% url 'oara' %}" {% if page_courante == 'oara' %}aria-current="page"{% endif %}>OARA</a>{% endif %}
+      <a href="{% url 'galerie' %}" {% if page_courante == 'galerie' %}aria-current="page"{% endif %}>Médias</a>
+      <a href="{% url 'contact' %}" {% if page_courante == 'contact' %}aria-current="page"{% endif %}>{% include 'cv/_courriel.html' %} Contact</a>
+    </nav>
+  </div>
+</header>
+{% endwith %}

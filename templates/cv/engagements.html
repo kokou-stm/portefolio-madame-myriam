@@ -1,7 +1,7 @@
 {% extends "base.html" %}
+{% load site_public %}
 
 {% block title %}Engagements — {{ profil.nom }}{% endblock %}
-{% block description %}Distinctions, mandats et engagements de {{ profil.nom }}.{% endblock %}
 
 {% block contenu %}
 
@@ -9,7 +9,7 @@
   <div class="wrap">
     <div class="section__head">
       <p class="eyebrow">Engagements</p>
-      <h2>Distinctions, mandats<br>et engagements</h2>
+      <h1 class="page-title">Distinctions, mandats et engagements</h1>
       <p class="lede">Reconnaissances reçues, responsabilités associatives et
         institutionnelles portées au fil du parcours.</p>
     </div>
@@ -18,8 +18,7 @@
         <article class="card card--engagement">
           {% if distinction.photo_src %}
             <figure class="card__figure">
-              <img src="{{ distinction.photo_src }}"
-                   alt="{{ distinction.photo_legende|default:distinction.intitule }}" loading="lazy">
+              {% visuel distinction.photo_src distinction.photo distinction.photo_legende|default:distinction.intitule %}
               {% if distinction.photo_legende or distinction.photo_credit %}
                 <figcaption>
                   {% if distinction.photo_legende %}<span class="card__legende">{{ distinction.photo_legende }}</span>{% endif %}
@@ -31,8 +30,11 @@
 
           <div class="card__corps">
             {% if distinction.annee %}<p class="meta">{{ distinction.annee }}</p>{% endif %}
-            <h3>{{ distinction.intitule }}</h3>
+            <h2>{{ distinction.intitule }}</h2>
             {% if distinction.detail %}<p>{{ distinction.detail }}</p>{% endif %}
+            {% if tribune_cima and 'CIMA' in distinction.intitule %}
+              <a class="more" href="{{ tribune_cima.get_absolute_url }}">Lire la tribune sur la zone CIMA {% include "cv/_fleche.html" %}</a>
+            {% endif %}
           </div>
         </article>
       {% empty %}

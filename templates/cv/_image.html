@@ -1,0 +1,8 @@
+{% if image.srcset %}
+  <picture>
+    <source type="image/webp" sizes="{{ tailles }}" srcset="{{ image.srcset }}">
+{% endif %}
+<img src="{{ url }}" alt="{{ alt }}" decoding="async" loading="{{ chargement }}"
+     {% if image.largeur %}width="{{ image.largeur }}" height="{{ image.hauteur }}"{% endif %}
+     {% if prioritaire %}fetchpriority="high"{% endif %}>
+{% if image.srcset %}</picture>{% endif %}

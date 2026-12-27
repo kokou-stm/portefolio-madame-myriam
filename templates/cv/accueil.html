@@ -1,43 +1,18 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static site_public %}
 
 {% block title %}{{ profil.nom }} — {{ profil.titre }}{% endblock %}
 
 {% block contenu %}
 
-<section class="hero" style="--fond: url('{% if profil.image_fond %}{{ profil.image_fond.url }}{% else %}{% static 'img/assemblee-nationale.jpg' %}{% endif %}')">
-  <div class="hero__fond" aria-hidden="true"></div>
-  <div class="wrap hero__inner">
-    <div class="hero__photo">
-      {% if profil.photo %}
-        <img src="{{ profil.photo.url }}" alt="Portrait de {{ profil.nom }}">
-      {% else %}
-        <img src="{% static 'img/myriam-dossou.png' %}" alt="Portrait de {{ profil.nom }}">
-      {% endif %}
-    </div>
-    <div class="hero__text">
-      <p class="eyebrow">
-        <img class="hero__embleme" src="{% static 'img/armoiries-togo.png' %}"
-             alt="Armoiries de la République togolaise" width="78" height="112">
-        {{ profil.localisation }}
-      </p>
-      <h1>{{ profil.nom }}</h1>
-      <p class="hero__role">{{ profil.sous_titre }}</p>
-      <p class="hero__accroche">{{ profil.accroche }}</p>
-      <div class="actions">
-        <a class="btn btn--primary" href="{% url 'parcours' %}">Découvrir le parcours</a>
-        <a class="btn btn--ghost" href="{% url 'contact' %}">Prendre contact</a>
-      </div>
-    </div>
-  </div>
-</section>
+{% include "cv/_couverture.html" %}
 
 {% if tribune %}
 <section class="section section--une">
   <div class="wrap">
     <a class="une-card" href="{{ tribune.get_absolute_url }}">
       {% if tribune.image_src %}
-        <div class="une-card__media"><img src="{{ tribune.image_src }}" alt=""></div>
+        <div class="une-card__media">{% visuel tribune.image_src tribune.image tribune.image_legende "une" "eager" %}</div>
       {% endif %}
       <div class="une-card__corps">
         <p class="eyebrow">★ À la une{% if tribune.rubrique %} · {{ tribune.rubrique.nom }}{% endif %}</p>
@@ -50,13 +25,91 @@
 </section>
 {% endif %}
 
+{% if articles and reglages.afficher_actualites %}
+  {% include "cv/_recent.html" %}
+{% endif %}
+
+{% if oara_active %}
+<aside class="oara-banner">
+  <div class="wrap">
+    <div class="seal" aria-hidden="true">OARA</div>
+    <div>
+      <h2>Observatoire Africain des Risques et de l’Assurabilité</h2>
+      <p>Comment évoluent les risques en Afrique et dans quelles conditions peut-on les assurer ?</p>
+    </div>
+    <a class="action outline" href="{% url 'oara' %}">L’Observatoire {% include "cv/_fleche.html" %}</a>
+  </div>
+</aside>
+{% endif %}
+
+{% if reglages.afficher_expertise %}
+<section class="section" id="expertises" tabindex="-1">
+  <div class="wrap">
+    <div class="section__head">
+      <p class="eyebrow">Expertise</p>
+      <h2>Domaines d'intervention</h2>
+      <p class="lede">Une double compétence technique et institutionnelle, construite
+        entre le secteur de l'assurance privée et la conduite de politiques publiques.</p>
+    </div>
+    <div class="competences">
+      {% for competence in competences %}
+        <article class="competence">
+          <div class="competence__pastille">
+            {% include "cv/_icone.html" with nom=competence.icone %}
+          </div>
+          <h3>{{ competence.intitule }}</h3>
+          {% if competence.description %}<p>{{ competence.description }}</p>{% endif %}
+          {% if competence.intitule == "Assurance et réassurance" and tribune_cima %}
+            <a class="more" href="{{ tribune_cima.get_absolute_url }}">La réassurance en zone CIMA {% include "cv/_fleche.html" %}</a>
+          {% elif competence.intitule == "Protection sociale" %}
+            <a class="more" href="{% url 'realisations' %}?domaine=protection">Les réalisations en santé {% include "cv/_fleche.html" %}</a>
+          {% elif competence.intitule == "Politiques publiques" %}
+            <a class="more" href="{% url 'realisations' %}">Les réalisations {% include "cv/_fleche.html" %}</a>
+          {% elif competence.intitule == "Développement communautaire" %}
+            <a class="more" href="{% url 'realisations' %}?domaine=territoires">Les projets de territoire {% include "cv/_fleche.html" %}</a>
+          {% elif competence.intitule == "Financements alternatifs de la santé" %}
+            <a class="more" href="{% url 'galerie' %}?thematique=protection">Les entretiens sur la santé {% include "cv/_fleche.html" %}</a>
+          {% elif competence.intitule == "Management stratégique" %}
+            <a class="more" href="{% url 'parcours' %}">Le parcours professionnel {% include "cv/_fleche.html" %}</a>
+          {% elif competence.intitule == "Pilotage de projets informatiques" and oara_active %}
+            <a class="more" href="{% url 'oara' %}">Les transformations du risque {% include "cv/_fleche.html" %}</a>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section--alt">
+  <div class="wrap">
+    <div class="bio">
+      <div>
+        <p class="eyebrow">Présentation</p>
+        <h2>{% if reglages.presentation_titre %}{{ reglages.presentation_titre }}{% else %}Trente ans au service de<br>l'assurance et du social{% endif %}</h2>
+      </div>
+      <div class="bio__texte">
+        {% if reglages.presentation_courte %}
+          {{ reglages.presentation_courte|linebreaks }}
+        {% else %}
+          {{ profil.biographie|presentation|linebreaks }}
+        {% endif %}
+        <p style="margin-top:1.5rem">
+          <a class="btn btn--dark" href="{% url 'biographie' %}">Lire la biographie</a>
+          <a class="second-link" href="{% url 'parcours' %}">Découvrir le parcours</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
 {% if reglages.acces_directs %}
 <section class="section section--acces">
   <div class="wrap">
     <div class="acces-directs">
       {% for carte in reglages.acces_directs %}
         <a class="acces-carte" href="{{ carte.lien }}">
-          <h3>{{ carte.libelle }}</h3>
+          <h2>{{ carte.libelle }}</h2>
           {% if carte.soustitre %}<p>{{ carte.soustitre }}</p>{% endif %}
           <span class="acces-carte__fleche" aria-hidden="true">→</span>
         </a>
@@ -81,57 +134,13 @@
 </section>
 {% endif %}
 
-<section class="section section--alt">
-  <div class="wrap">
-    <div class="bio">
-      <div>
-        <p class="eyebrow">Présentation</p>
-        <h2>{% if reglages.presentation_titre %}{{ reglages.presentation_titre }}{% else %}Trente ans au service de<br>l'assurance et du social{% endif %}</h2>
-      </div>
-      <div class="bio__texte">
-        {% if reglages.presentation_courte %}
-          {{ reglages.presentation_courte|linebreaks }}
-        {% else %}
-          {{ profil.biographie|truncatewords:90|linebreaks }}
-        {% endif %}
-        <p style="margin-top:1.5rem">
-          <a class="btn btn--dark" href="{% url 'biographie' %}">Lire la biographie</a>
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
-
-{% if competences and reglages.afficher_expertise %}
-<section class="section">
-  <div class="wrap">
-    <div class="section__head">
-      <p class="eyebrow">Expertise</p>
-      <h2>Domaines d'intervention</h2>
-      <p class="lede">Une double compétence technique et institutionnelle, construite
-        entre le secteur de l'assurance privée et la conduite de politiques publiques.</p>
-    </div>
-    <div class="competences">
-      {% for competence in competences %}
-        <article class="competence">
-          <div class="competence__pastille">
-            {% include "cv/_icone.html" with nom=competence.icone %}
-          </div>
-          <h3>{{ competence.intitule }}</h3>
-          {% if competence.description %}<p>{{ competence.description }}</p>{% endif %}
-        </article>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
-
 {% if experiences and reglages.afficher_fonctions %}
 <section class="section section--alt">
   <div class="wrap">
     <div class="section__head">
       <p class="eyebrow">Fonctions récentes</p>
       <h2>Responsabilités exercées</h2>
+      <img src="{% static 'img/adapte/armoiries-180.webp' %}" width="68" height="98" loading="lazy" alt="Armoiries de la République togolaise" class="arms">
     </div>
     <ol class="parcours">
       {% for experience in experiences %}
@@ -140,37 +149,6 @@
     </ol>
     <p style="margin-top:2.5rem">
       <a class="btn btn--dark" href="{% url 'parcours' %}">Voir le parcours complet</a>
-    </p>
-  </div>
-</section>
-{% endif %}
-
-{% if articles and reglages.afficher_actualites %}
-<section class="section">
-  <div class="wrap">
-    <div class="section__head">
-      <p class="eyebrow">Actualités</p>
-      <h2>Dernières prises de parole</h2>
-    </div>
-    <div class="grid-cards">
-      {% for article in articles %}
-        <a class="card card--article" href="{{ article.get_absolute_url }}">
-          {% if article.image_src %}
-            <div class="card__image"><img src="{{ article.image_src }}" alt=""></div>
-          {% endif %}
-          <div class="card__corps">
-            <p class="meta">
-              {% if article.rubrique %}{{ article.rubrique.nom }} · {% endif %}
-              {{ article.publie_le|date:"j F Y" }}
-            </p>
-            <h3>{{ article.titre }}</h3>
-            {% if article.chapo %}<p>{{ article.chapo|truncatewords:20 }}</p>{% endif %}
-          </div>
-        </a>
-      {% endfor %}
-    </div>
-    <p style="margin-top:2.5rem">
-      <a class="btn btn--dark" href="{% url 'publications' %}">Toutes les actualités</a>
     </p>
   </div>
 </section>

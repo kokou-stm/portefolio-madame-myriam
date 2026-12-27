@@ -11,3 +11,6 @@ staticfiles/
 *.env
 deploy.zip
 *.docx
+
+.previsualisation/
+.sauvegardes/

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load site_public %}
+{% block title %}OARA — Observatoire Africain des Risques et de l’Assurabilité{% endblock %}
+{% block contenu %}
+<section class="obs-head">
+  <div class="wrap obs-grid {% if not tribune_oara.image_src %}sans-visuel{% endif %}">
+    <div>
+      <div class="kicker">Initiative OARA</div>
+      <h1>Observatoire Africain des Risques et de l’Assurabilité</h1>
+      <p>Un marché s’équipe de caméras. Les paiements passent au numérique. Les risques changent, et les garanties doivent être réexaminées. Comment savoir ce qui peut être prévenu, couvert ou partagé ?</p>
+      {% if tribune_oara %}
+        <a class="action" href="{{ tribune_oara.get_absolute_url }}">Lire la tribune {% include "cv/_fleche.html" %}</a>
+      {% else %}
+        <a class="action" href="#demarche">La démarche {% include "cv/_fleche.html" %}</a>
+      {% endif %}
+    </div>
+    {% if tribune_oara.image_src %}
+      <figure>
+        {% visuel tribune_oara.image_src tribune_oara.image tribune_oara.image_legende "une" "eager" %}
+        {% if tribune_oara.image_legende %}<figcaption>{{ tribune_oara.image_legende }}</figcaption>{% endif %}
+      </figure>
+    {% endif %}
+  </div>
+</section>
+<div class="wrap obs-body">
+  <section class="obs-intro" id="demarche">
+    <div>
+      <p class="kicker">La démarche</p>
+      <h2>Observer les risques au plus près du terrain</h2>
+    </div>
+    <div>
+      <p>L’OARA est une initiative de {{ profil.nom|nom_affiche|default:"Myriam Dossou-d’Almeida" }}. Son ambition est de documenter les risques émergents en Afrique et les transformations de risques déjà connus, de l’incendie de marché à la fraude.</p>
+      <p>La démarche proposée distingue l’expérience des personnes exposées de l’évaluation technique d’une couverture. Aucune enquête n’est ouverte sur cette page.</p>
+    </div>
+  </section>
+  <section class="example">
+    <p class="kicker">Exemple pédagogique</p>
+    <h2>Un incendie sur un marché</h2>
+    <p>Après un incendie, le commerçant peut perdre son stock et plusieurs semaines de revenus. Ces deux pertes relèvent-elles de la même garantie ?</p>
+    <details open>
+      <summary>Que vivent les commerçants ? {% include "cv/_chevron.html" %}</summary>
+      <p>Une consultation pourrait recueillir les inquiétudes des commerçants, les mesures de prévention qu’ils connaissent et les obstacles qu’ils rencontrent pour s’assurer. Ces réponses décriraient leur expérience. Elles ne donneraient pas la fréquence des incendies.</p>
+    </details>
+    <details>
+      <summary>Comment évaluer l’assurabilité ? {% include "cv/_chevron.html" %}</summary>
+      <p>Un examen technique identifierait les biens exposés, les moyens de lutte contre le feu, les sinistres connus et les pertes possibles sur plusieurs étals. Il faudrait vérifier séparément les conditions, exclusions et plafonds du contrat pour les biens et pour les pertes d’exploitation.</p>
+    </details>
+    <details>
+      <summary>Comment présenter les résultats ? {% include "cv/_chevron.html" %}</summary>
+      <p>La restitution préciserait l’origine des observations, la période étudiée et les limites des données. Les perceptions des répondants seraient publiées séparément des avis techniques. Une information manquante resterait signalée comme telle.</p>
+    </details>
+  </section>
+  <section class="reading">
+    <p class="kicker">Pour approfondir</p>
+    <h2>Publications associées</h2>
+    {% if tribune_oara %}<a href="{{ tribune_oara.get_absolute_url }}">{{ tribune_oara.titre }} {% include "cv/_fleche.html" %}</a>{% endif %}
+    {% if tribune_cima %}<a href="{{ tribune_cima.get_absolute_url }}">{{ tribune_cima.titre }} {% include "cv/_fleche.html" %}</a>{% endif %}
+    <a href="{% url 'publications' %}">Toutes les publications {% include "cv/_fleche.html" %}</a>
+  </section>
+</div>
+{% endblock %}

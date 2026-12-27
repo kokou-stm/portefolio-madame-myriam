@@ -1,9 +1,8 @@
 {% extends "base.html" %}
+{% load site_public %}
 {% load static %}
 
 {% block title %}Galerie & Visiothèque — {{ profil.nom|default:"Myriam Dossou d'Almeida" }}{% endblock %}
-{% block description %}Galerie vidéo et photo de {{ profil.nom|default:"Myriam Dossou d'Almeida" }} : interventions parlementaires, protection sociale et
-missions de terrain.{% endblock %}
 
 {% block contenu %}
 
@@ -21,16 +20,18 @@ missions de terrain.{% endblock %}
   <div class="wrap">
     <div class="section__head">
       <p class="eyebrow">Galerie & Visiothèque</p>
-      <h2>Interventions et moments forts en vidéo</h2>
+      <h1 class="page-title">Interventions et moments forts en vidéo</h1>
       <p class="lede">Retrouvez les prises de parole, déclarations officielles et reportages de terrain de {{ profil.nom|default:"Myriam Dossou d'Almeida" }}, classés par thématique.</p>
+      {% if photos %}<a class="more" href="#photos">Accéder aux photographies {% include "cv/_fleche.html" %}</a>{% endif %}
     </div>
 
+    <p class="privacy-hint">Les filtres concernent les vidéos. Un clic sur « Lire sur YouTube » charge le lecteur externe et communique votre adresse IP à YouTube.</p>
     <nav class="filtres filtres--centre" aria-label="Filtrer les vidéos par thématique">
-      <a class="filtres__lien {% if not thematique_active %}est-actif{% endif %}" href="{% url 'galerie' %}">
+      <a {% if not thematique_active %}class="actif" aria-current="page"{% endif %} href="{% url 'galerie' %}">
         Toutes les vidéos
       </a>
       {% for code, label in thematiques %}
-      <a class="filtres__lien {% if thematique_active == code %}est-actif{% endif %}"
+      <a {% if thematique_active == code %}class="actif" aria-current="page"{% endif %}
         href="{% url 'galerie' %}?thematique={{ code }}">
         {{ label }}
       </a>
@@ -49,7 +50,7 @@ missions de terrain.{% endblock %}
           {% include "cv/_video_lecteur.html" with taille_bouton=54 %}
 
           <div class="video-card__body">
-            <h4 class="video-card__title">{{ video.titre }}</h4>
+            <h2 class="video-card__title">{{ video.titre }}</h2>
             {% if video.legende %}
             <p class="video-card__legende">{{ video.legende }}</p>
             {% endif %}
@@ -82,7 +83,7 @@ missions de terrain.{% endblock %}
           {% include "cv/_video_lecteur.html" with taille_bouton=60 %}
 
           <div class="video-card__body">
-            <h4 class="video-card__title">{{ video.titre }}</h4>
+            <h2 class="video-card__title">{{ video.titre }}</h2>
             {% if video.legende %}
             <p class="video-card__legende">{{ video.legende }}</p>
             {% endif %}
@@ -115,21 +116,24 @@ missions de terrain.{% endblock %}
     <div class="galerie" id="galerie">
       {% if photos %}
       {% for photo in photos %}
-      <figure class="galerie__item" style="--i: {{ forloop.counter }}" role="button" tabindex="0"
+      <a class="galerie__item est-visible" href="{{ photo.src }}"
+        aria-label="Agrandir. {{ photo|description_photo }}"
         data-src="{{ photo.src }}" data-legende="{{ photo.legende }}"
         data-credit="{% if photo.credit_complet %}© {{ photo.credit_complet }}{% endif %}">
-        <div class="galerie__cadre">
-          <img src="{{ photo.src }}" alt="{{ photo.legende|default:'Photo' }}" loading="lazy">
-          <span class="galerie__loupe" aria-hidden="true"></span>
-        </div>
-        {% if photo.legende or photo.date or photo.credit_complet %}
-        <figcaption>
-          {% if photo.legende %}<span class="galerie__legende">{{ photo.legende }}</span>{% endif %}
-          {% if photo.date %}<span class="galerie__date">{{ photo.date }}</span>{% endif %}
-          {% if photo.credit_complet %}<span class="galerie__credit">© {{ photo.credit_complet }}</span>{% endif %}
-        </figcaption>
-        {% endif %}
-      </figure>
+        <figure>
+          <div class="galerie__cadre">
+            {% visuel photo.src photo.image photo|description_photo %}
+            <span class="galerie__loupe" aria-hidden="true"></span>
+          </div>
+          {% if photo.legende or photo.date or photo.credit_complet %}
+          <figcaption>
+            {% if photo.legende %}<span class="galerie__legende">{{ photo.legende }}</span>{% endif %}
+            {% if photo.date %}<span class="galerie__date">{{ photo.date }}</span>{% endif %}
+            {% if photo.credit_complet %}<span class="galerie__credit">© {{ photo.credit_complet }}</span>{% endif %}
+          </figcaption>
+          {% endif %}
+        </figure>
+      </a>
       {% endfor %}
       {% endif %}
     </div>
@@ -143,57 +147,19 @@ missions de terrain.{% endblock %}
 </section>
 
 {% if photos %}
-<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo agrandie">
+<dialog class="lightbox" id="lightbox" aria-modal="true" aria-label="Photo agrandie">
   <button class="lightbox__fermer" type="button" aria-label="Fermer">&times;</button>
   <figure class="lightbox__figure">
-    <img src="" alt="">
-    <figcaption></figcaption>
+    <img alt="">
+    <figcaption aria-live="polite"></figcaption>
   </figure>
-</div>
+  <button type="button" class="photo-prev" aria-label="Photo précédente">‹</button>
+  <button type="button" class="photo-next" aria-label="Photo suivante">›</button>
+</dialog>
 {% endif %}
 
 {% endblock %}
 
 {% block scripts %}
-{% if photos %}
-<script src="{% static 'js/galerie.js' %}" defer></script>{% endif %}
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    var lecteursYoutube = document.querySelectorAll('.video-card__player[data-embed-url]');
-    var videosFichier = document.querySelectorAll('.video-card__player--fichier video');
-
-    var vignettes = new Map();
-    lecteursYoutube.forEach(function (lecteur) { vignettes.set(lecteur, lecteur.innerHTML); });
-
-    function arreterLesAutres(sauf) {
-      lecteursYoutube.forEach(function (lecteur) {
-        if (lecteur !== sauf && lecteur.querySelector('iframe')) {
-          lecteur.innerHTML = vignettes.get(lecteur);
-        }
-      });
-      videosFichier.forEach(function (video) {
-        if (video !== sauf) video.pause();
-      });
-    }
-
-    lecteursYoutube.forEach(function (lecteur) {
-      lecteur.addEventListener('click', function () {
-        arreterLesAutres(lecteur);
-        if (lecteur.querySelector('iframe')) return;
-        var iframe = document.createElement('iframe');
-        iframe.src = lecteur.getAttribute('data-embed-url');
-        iframe.title = lecteur.getAttribute('data-title');
-        iframe.setAttribute('frameborder', '0');
-        iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
-        iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-        iframe.allowFullscreen = true;
-        lecteur.replaceChildren(iframe);
-      });
-    });
-
-    videosFichier.forEach(function (video) {
-      video.addEventListener('play', function () { arreterLesAutres(video); });
-    });
-  });
-</script>
+  {% if photos %}<script src="{% static 'js/galerie.js' %}" defer></script>{% endif %}
 {% endblock %}

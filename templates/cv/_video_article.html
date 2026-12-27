@@ -1,0 +1,9 @@
+<div class="video-a-la-demande">
+  <p class="privacy-hint">Le lecteur externe communique votre adresse IP à YouTube après activation.
+    <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v={{ identifiant }}{% if debut %}&amp;t={{ debut }}s{% endif %}">Voir sur YouTube</a>
+  </p>
+  <div class="local-video" data-title="{{ titre }}"
+       data-embed-url="https://www.youtube-nocookie.com/embed/{{ identifiant }}?autoplay=1{% if debut %}&amp;start={{ debut }}{% endif %}">
+    <button type="button" aria-label="Lire sur YouTube. {{ titre }}"><span>▷ &nbsp; Lire sur YouTube</span></button>
+  </div>
+</div>

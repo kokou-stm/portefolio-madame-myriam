@@ -24,6 +24,75 @@
 
     <div class="contact-v2-grid">
 
+      <div class="contact-form-card">
+        <div class="contact-form-card__head">
+          <h2>Votre demande</h2>
+          <p>{% if previsualisation %}Prévisualisation privée. Utilisez uniquement des informations fictives. Aucun envoi n’est possible. {% endif %}Les champs marqués d’un astérisque sont obligatoires.</p>
+        </div>
+
+        <form class="form form--contact-pro" method="post" {% if previsualisation %}data-essai autocomplete="off"{% endif %}>
+          {% if not previsualisation %}{% csrf_token %}{{ form.site_web }}{% endif %}
+          {% if form.errors %}<p role="alert">Le formulaire n’a pas pu être envoyé. Veuillez vérifier les champs indiqués.</p>{% endif %}
+
+          <div class="form__row">
+            <div class="form__field">
+              <label for="{{ form.nom.id_for_label }}">Nom et Prénom <span class="req">*</span></label>
+              {{ form.nom }}
+              {% for erreur in form.nom.errors %}<p class="erreur">{{ erreur }}</p>{% endfor %}
+            </div>
+            <div class="form__field">
+              <label for="{{ form.email.id_for_label }}">Adresse e-mail <span class="req">*</span></label>
+              {{ form.email }}
+              {% for erreur in form.email.errors %}<p class="erreur">{{ erreur }}</p>{% endfor %}
+            </div>
+          </div>
+
+          <div class="form__field">
+            <label for="{{ form.organisation.id_for_label }}">Organisation / Institution</label>
+            {{ form.organisation }}
+            {% for erreur in form.organisation.errors %}<p class="erreur">{{ erreur }}</p>{% endfor %}
+          </div>
+
+          <div class="form__field">
+            <label for="{{ form.objet.id_for_label }}">Objet de la demande <span class="req">*</span></label>
+            {{ form.objet }}
+            {% for erreur in form.objet.errors %}<p class="erreur">{{ erreur }}</p>{% endfor %}
+          </div>
+
+          <div class="form__field">
+            <label for="{{ form.contenu.id_for_label }}">Votre message <span class="req">*</span></label>
+            {{ form.contenu }}
+            {% for erreur in form.contenu.errors %}<p class="erreur">{{ erreur }}</p>{% endfor %}
+          </div>
+
+          <details id="confidentialite" class="notice">
+            <summary>Données personnelles et confidentialité</summary>
+            {% if previsualisation %}
+              <p>Sur cette copie de test, les champs servent uniquement à vérifier votre saisie dans ce navigateur. Aucune réponse n’est transmise ou enregistrée.</p>
+            {% else %}
+              <p>Votre nom et votre adresse électronique permettent au cabinet de vous répondre. L’objet et le message précisent votre demande. L’organisation est facultative. Une demande incomplète ne peut pas être enregistrée.</p>
+              <p>Les messages sont enregistrés dans la base du site et consultables par les personnes habilitées dans l’espace d’administration.</p>
+            {% endif %}
+            <p>Ne communiquez aucune donnée de santé, aucun numéro de contrat ni aucun autre renseignement sensible.</p>
+            {% if notice %}{{ notice|linebreaks }}{% elif previsualisation %}
+              <p>La notice définitive doit encore préciser le responsable du traitement, son fondement, les durées, les destinataires, les transferts éventuels et les modalités d’exercice des droits.</p>
+            {% endif %}
+          </details>
+          <button class="btn btn--gold btn--lg btn--contact-submit" type="submit">
+            {% if previsualisation %}Vérifier ma saisie{% else %}Envoyer votre demande{% endif %}
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+          {% if previsualisation %}
+            <div class="feedback" role="status" tabindex="-1"></div>
+            <button type="reset" class="erase">Effacer les champs</button>
+          {% endif %}
+        </form>
+
+      </div>
+
       <div class="contact-info-col">
 
         {% if profil.localisation %}
@@ -72,7 +141,7 @@
 
         {% if profil.instagram or profil.twitter or profil.facebook or profil.tiktok or profil.linkedin %}
           <div class="contact-socials-block">
-            <h3 class="contact-socials-block__title">Suivre l'actualité officielle</h3>
+            <h2 class="contact-socials-block__title">Suivre l'actualité officielle</h2>
             <p class="contact-socials-block__desc">Retrouvez les interventions, discours et événements sur les canaux officiels :</p>
 
             <div class="contact-socials-grid">
@@ -151,65 +220,6 @@
           </div>
         {% endif %}
 
-      </div>
-
-      <div class="contact-form-card">
-        <div class="contact-form-card__head">
-          <h3>Formulaire de Contact</h3>
-          <p>Veuillez renseigner les champs ci-dessous pour transmettre votre message au cabinet.</p>
-        </div>
-
-        <form class="form form--contact-pro" method="post" novalidate>
-          {% csrf_token %}
-          {{ form.site_web }}
-
-          <div class="form__row">
-            <div class="form__field">
-              <label for="{{ form.nom.id_for_label }}">Nom et Prénom <span class="req">*</span></label>
-              {{ form.nom }}
-              {% for erreur in form.nom.errors %}<p class="erreur">{{ erreur }}</p>{% endfor %}
-            </div>
-            <div class="form__field">
-              <label for="{{ form.email.id_for_label }}">Adresse e-mail <span class="req">*</span></label>
-              {{ form.email }}
-              {% for erreur in form.email.errors %}<p class="erreur">{{ erreur }}</p>{% endfor %}
-            </div>
-          </div>
-
-          <div class="form__field">
-            <label for="{{ form.organisation.id_for_label }}">Organisation / Institution</label>
-            {{ form.organisation }}
-            {% for erreur in form.organisation.errors %}<p class="erreur">{{ erreur }}</p>{% endfor %}
-          </div>
-
-          <div class="form__field">
-            <label for="{{ form.objet.id_for_label }}">Objet de la demande <span class="req">*</span></label>
-            {{ form.objet }}
-            {% for erreur in form.objet.errors %}<p class="erreur">{{ erreur }}</p>{% endfor %}
-          </div>
-
-          <div class="form__field">
-            <label for="{{ form.contenu.id_for_label }}">Votre message <span class="req">*</span></label>
-            {{ form.contenu }}
-            {% for erreur in form.contenu.errors %}<p class="erreur">{{ erreur }}</p>{% endfor %}
-          </div>
-
-          <button class="btn btn--gold btn--lg btn--contact-submit" type="submit">
-            Envoyer votre demande
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-          </button>
-        </form>
-
-        <div class="contact-reassurance">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-          <span>Transmission sécurisée et directe auprès du secrétariat particulier.</span>
-        </div>
       </div>
 
     </div>

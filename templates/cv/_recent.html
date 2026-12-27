@@ -1,0 +1,29 @@
+{% load site_public %}
+<section class="recent wrap" aria-labelledby="nouvelles">
+  <div class="recent-top">
+    <div>
+      <p class="kicker">Publications</p>
+      <h2 id="nouvelles">Dernières publications</h2>
+    </div>
+    <a class="more" href="{% url 'publications' %}">Toutes les publications {% include "cv/_fleche.html" %}</a>
+  </div>
+  <div class="paper-grid">
+    {% for article in articles %}
+      <a class="paper-link" href="{{ article.get_absolute_url }}">
+        {% if article.image_src %}
+          <div class="paper-photo">
+            {% visuel article.image_src article.image article.image_legende %}
+            {% if article.rubrique %}<span>{{ article.rubrique.nom }}</span>{% endif %}
+          </div>
+        {% endif %}
+        <div class="paper-caption">
+          <time datetime="{{ article.publie_le|date:'Y-m-d' }}">{{ article.publie_le|date:"j F Y" }}</time>
+          <span>{{ article.temps_lecture }} min de lecture</span>
+        </div>
+        <h3>{{ article.titre }}</h3>
+        {% if article.chapo %}<p>{{ article.chapo|truncatewords:24 }}</p>{% endif %}
+        <span class="more">Lire l’article {% include "cv/_fleche.html" %}</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>

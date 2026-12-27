@@ -1,5 +1,6 @@
 """Plan du site (sitemap.xml) pour l'indexation par les moteurs de recherche."""
 
+from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
@@ -21,6 +22,7 @@ class PagesStatiques(Sitemap):
             "realisations",
             "engagements",
             "publications",
+            *(["oara"] if settings.OARA_ACTIVE else []),
             "galerie",
             "contact",
         ]

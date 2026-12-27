@@ -1,8 +1,8 @@
 {% extends "base.html" %}
+{% load site_public %}
 {% load static %}
 
 {% block title %}Biographie — {{ profil.nom }}{% endblock %}
-{% block description %}Biographie de {{ profil.nom }}, {{ profil.titre }}.{% endblock %}
 
 {% block portrait_credit %}{% if profil.photo %}{{ block.super }}{% endif %}{% endblock %}
 
@@ -12,7 +12,7 @@
   <div class="wrap">
     <div class="section__head">
       <p class="eyebrow">Biographie</p>
-      <h2>Un parcours au service de<br>l'assurance et du social</h2>
+      <h1 class="page-title">Un parcours au service de l'assurance et du social</h1>
     </div>
 
     <div class="bio">
@@ -20,10 +20,14 @@
         <span class="speaker-card__eyebrow">INTERVENANTE OFFICIELLE</span>
 
         <div class="speaker-card__medallion">
-          <img src="{% if profil.photo %}{{ profil.photo.url }}{% else %}{% static 'img/galerie/myriam-dossou-dalmeida-portrait-institutionnel.webp' %}{% endif %}" alt="Portrait de {{ profil.nom }}">
+          {% if profil.photo %}
+            {% visuel profil.photo.url profil.photo profil.nom "bio" "eager" %}
+          {% else %}
+            <img src="{% static 'img/galerie/myriam-dossou-dalmeida-portrait-institutionnel.webp' %}" width="1358" height="1536" alt="Portrait de {{ profil.nom }}">
+          {% endif %}
         </div>
 
-        <h3 class="speaker-card__name">Hon. {{ profil.nom }}</h3>
+        <h2 class="speaker-card__name">Hon. {{ profil.nom }}</h2>
 
         <div class="speaker-card__roles">
           <p class="speaker-card__role speaker-card__role--primary">

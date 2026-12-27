@@ -7,14 +7,23 @@ if [ -z "${EMAIL_HOST_USER:-}" ] || [ -z "${EMAIL_HOST_PASSWORD:-}" ]; then
   echo "⚠ ALERTE : EMAIL_HOST_USER / EMAIL_HOST_PASSWORD absents."
   echo "  Les codes de validation 2FA ne partiront pas. Vérifier les secrets GitHub."
 else
-  echo "✓ Identifiants SMTP présents (expéditeur : ${EMAIL_HOST_USER})"
+  echo "Configuration SMTP présente."
+fi
+
+# Le disque persistant est distinct du répertoire des médias publics.
+if [[ -n "${DJANGO_DATA_DIR:-}" ]]; then
+  python manage.py sauvegarder_contenus
 fi
 
 echo "→ Migrations"
 python manage.py migrate --noinput
 
-echo "→ Amorçage (sans effet si le contenu existe déjà)"
-python manage.py initialiser
+if [[ -n "${DJANGO_DATA_DIR:-}" && -f "${DJANGO_DATA_DIR:-}/.sauvegardes/avant-oara.zip" ]]; then
+  # Le site existe. Conserver les contenus et les comptes tels quels.
+  python manage.py preparer_images
+else
+  python manage.py initialiser
+fi
 
 echo "→ Démarrage de Gunicorn"
 exec gunicorn config.wsgi:application \

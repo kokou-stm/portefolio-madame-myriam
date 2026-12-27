@@ -13,6 +13,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
+from .editorial import TRIBUNE_CIMA, TRIBUNE_OARA
+from .lecture import contenu_lecture
 from .forms import (
     ArticleForm,
     Code2FAForm,
@@ -50,7 +52,10 @@ def _profil():
 
 
 def accueil(request):
-    reglages = ReglagesAccueil.charger()
+    reglages = (
+        ReglagesAccueil.objects.select_related("tribune_une__rubrique").filter(pk=1).first()
+        or ReglagesAccueil()
+    )
     tribune = None
     if reglages.tribune_une and reglages.tribune_une.est_visible:
         tribune = reglages.tribune_une
@@ -61,13 +66,14 @@ def accueil(request):
         request,
         "cv/accueil.html",
         {
-            "profil": _profil(),
             "reglages": reglages,
             "tribune": tribune,
             "chiffres": Chiffre.objects.all(),
             "competences": Competence.objects.all(),
             "experiences": Experience.objects.all()[:3],
             "articles": articles[:3],
+            "analyses": Article.publies.filter(rubrique__slug="tribunes").exists(),
+            "tribune_cima": Article.publies.filter(slug=TRIBUNE_CIMA).first(),
         },
     )
 
@@ -77,7 +83,6 @@ def biographie(request):
         request,
         "cv/biographie.html",
         {
-            "profil": _profil(),
             "chiffres": Chiffre.objects.all(),
         },
     )
@@ -88,7 +93,6 @@ def parcours(request):
         request,
         "cv/parcours.html",
         {
-            "profil": _profil(),
             "experiences": Experience.objects.all(),
             "formations": Formation.objects.all(),
             "distinctions": Distinction.objects.all(),
@@ -109,7 +113,6 @@ def realisations(request):
         request,
         "cv/realisations.html",
         {
-            "profil": _profil(),
             "realisations": toutes.filter(domaine=domaine) if domaine else toutes,
             "domaines": [
                 (cle, libelle)
@@ -126,10 +129,21 @@ def engagements(request):
         request,
         "cv/engagements.html",
         {
-            "profil": _profil(),
             "distinctions": Distinction.objects.all(),
+            "tribune_cima": Article.publies.filter(slug=TRIBUNE_CIMA).first(),
         },
     )
+
+
+def oara(request):
+    if not settings.OARA_ACTIVE:
+        raise Http404
+    references = Article.publies.filter(slug__in=[TRIBUNE_OARA, TRIBUNE_CIMA])
+    textes = {a.slug: a for a in references}
+    return render(request, "cv/oara.html", {
+        "tribune_oara": textes.get(TRIBUNE_OARA),
+        "tribune_cima": textes.get(TRIBUNE_CIMA),
+    })
 
 
 def galerie(request):
@@ -145,7 +159,6 @@ def galerie(request):
         request,
         "cv/galerie.html",
         {
-            "profil": _profil(),
             "photos": Photo.objects.all(),
             "videos": videos,
             "shorts": shorts,
@@ -177,7 +190,6 @@ def publications(request):
         request,
         "cv/publications.html",
         {
-            "profil": _profil(),
             "une": une,
             "page": page,
             "rubriques": Rubrique.objects.filter(articles__in=Article.publies.all())
@@ -194,6 +206,10 @@ def article(request, slug):
     if not article.est_visible and not request.user.is_staff:
         raise Http404
 
+    # Réparer aussi les anciens liens de rubrique déjà enregistrés par des lecteurs.
+    if article.rubrique and request.GET.get("rubrique") == article.rubrique.slug:
+        return redirect(reverse("publications", query={"rubrique": article.rubrique.slug}))
+
     autres = Article.publies.exclude(pk=article.pk)
     if article.rubrique:
         meme_rubrique = autres.filter(rubrique=article.rubrique)
@@ -202,25 +218,33 @@ def article(request, slug):
     return render(
         request,
         "cv/article.html",
-        {"profil": _profil(), "article": article, "autres": autres[:3]},
+        {
+            "article": article,
+            "lecture": contenu_lecture(article),
+            "est_tribune_oara": article.slug == TRIBUNE_OARA,
+            "autres": autres[:3],
+        },
     )
 
 
 def contact(request):
+    if settings.PREVISUALISATION and request.method == "POST":
+        return HttpResponse(status=405)
     if request.method == "POST":
         form = MessageForm(request.POST)
         if form.is_valid():
             form.save()
             messages.success(
                 request,
-                "Votre message a bien été transmis. Une réponse vous sera adressée "
-                "dans les meilleurs délais.",
+                "Votre message a été enregistré pour le cabinet.",
             )
             return redirect(reverse("contact"))
     else:
         form = MessageForm()
 
-    return render(request, "cv/contact.html", {"profil": _profil(), "form": form})
+    return render(request, "cv/contact.html", {
+        "form": form, "notice": settings.CONTACT_NOTICE,
+    })
 
 
 COOKIE_APPAREIL = "appareil_confiance"
@@ -240,6 +264,8 @@ def _ip_client(request):
 
 def robots_txt(request):
     """Fichier /robots.txt : autorise l'indexation et pointe vers le sitemap."""
+    if settings.PREVISUALISATION:
+        return HttpResponse("User-agent: *\nDisallow: /\n", content_type="text/plain")
     lignes = [
         "User-agent: *",
         "Allow: /",
