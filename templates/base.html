@@ -1,82 +1,26 @@
-{% load static %}<!DOCTYPE html>
+{% load static site_public %}<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ profil.nom }}{% endblock %}</title>
-  <meta name="description" content="{% block description %}Myriam Dossou d'Almeida, Vice-Présidente de l'Assemblée nationale du Togo : expertise en assurance, réassurance et protection sociale.{% endblock %}">
-  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
-
-  <meta property="og:title" content="{% block og_title %}{{ profil.nom }} — {{ profil.titre }}{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}Vice-Présidente de l'Assemblée nationale du Togo, experte en assurance, réassurance et protection sociale.{% endblock %}">
-  <meta property="og:type" content="profile">
-  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
-  <meta property="og:site_name" content="Myriam Dossou d'Almeida">
-  <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'img/og-image.jpg' %}{% endblock %}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:locale" content="fr_FR">
-
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{{ profil.nom }} — {{ profil.titre }}">
-  <meta name="twitter:description" content="Vice-Présidente de l'Assemblée nationale du Togo, experte en assurance et protection sociale.">
-  <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/og-image.jpg' %}">
+  {% metadonnees as seo %}
+  <meta name="description" content="{{ seo.description }}">
+  {% include 'cv/_partage.html' %}
 
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
   <link rel="icon" type="image/png" sizes="180x180" href="{% static 'img/favicon.png' %}">
   <link rel="apple-touch-icon" href="{% static 'img/favicon.png' %}">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "{{ profil.nom|escapejs }}",
-    "alternateName": ["Myriam Dossou-D'Almeida", "Myriam Dossou", "Myriam Dossou de Souza d'Almeida"],
-    "jobTitle": "{{ profil.sous_titre|default:profil.titre|escapejs }}",
-    "birthPlace": {"@type": "Place", "name": "Lomé, Togo"},
-    "nationality": "Togolaise",
-    "url": "{{ request.scheme }}://{{ request.get_host }}/",
-    "image": "{{ request.scheme }}://{{ request.get_host }}{% static 'img/og-image.jpg' %}",
-    "sameAs": [
-      {% if profil.facebook %}"{{ profil.facebook }}",{% endif %}
-      {% if profil.twitter %}"{{ profil.twitter }}",{% endif %}
-      {% if profil.instagram %}"{{ profil.instagram }}",{% endif %}
-      {% if profil.tiktok %}"{{ profil.tiktok }}",{% endif %}
-      {% if profil.linkedin %}"{{ profil.linkedin }}",{% endif %}
-      "https://fr.wikipedia.org/wiki/Myriam_Dossou_D%27Almeida",
-      "https://www.afis.africa/fr/portrait/myriam-dossou-dalmeida/"
-    ]
-  }
-  </script>
+  <link rel="stylesheet" href="{% static 'css/corrections.css' %}">
+  <script src="{% static 'js/interface.js' %}" defer></script>
   {% block head_extra %}{% endblock %}
 </head>
-<body>
+<body class="page-{{ request.resolver_match.url_name }}">
+{% include 'cv/_navigation.html' %}
 
-<header class="site-header">
-  <div class="wrap site-header__inner">
-    <a class="brand" href="{% url 'accueil' %}">
-      {{ profil.nom|default:"Myriam Dossou d'Almeida" }}
-      <span>{{ profil.titre|default:"Experte en assurances et protection sociale" }}</span>
-    </a>
-    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
-    <label for="nav-toggle" class="nav-burger" aria-label="Ouvrir ou fermer le menu">
-      <span></span>
-    </label>
-    <nav class="nav">
-      <a href="{% url 'accueil' %}" {% if request.resolver_match.url_name == 'accueil' %}aria-current="page"{% endif %}>Accueil</a>
-      <a href="{% url 'biographie' %}" {% if request.resolver_match.url_name == 'biographie' %}aria-current="page"{% endif %}>Biographie</a>
-      <a href="{% url 'parcours' %}" {% if request.resolver_match.url_name == 'parcours' %}aria-current="page"{% endif %}>Parcours</a>
-      <a href="{% url 'realisations' %}" {% if request.resolver_match.url_name == 'realisations' %}aria-current="page"{% endif %}>Réalisations</a>
-      <a href="{% url 'engagements' %}" {% if request.resolver_match.url_name == 'engagements' %}aria-current="page"{% endif %}>Engagements</a>
-      <a href="{% url 'publications' %}" {% if request.resolver_match.url_name in 'publications article' %}aria-current="page"{% endif %}>Actualités</a>
-      <a href="{% url 'galerie' %}" {% if request.resolver_match.url_name == 'galerie' %}aria-current="page"{% endif %}>Galerie</a>
-      <a href="{% url 'contact' %}" {% if request.resolver_match.url_name == 'contact' %}aria-current="page"{% endif %}>Contact</a>
-    </nav>
-  </div>
-</header>
-
-<main>
+<main id="contenu" tabindex="-1">
   {% block contenu %}{% endblock %}
 </main>
 <footer class="site-footer">
@@ -95,8 +39,9 @@
         <a href="{% url 'parcours' %}">Parcours</a> &nbsp;·&nbsp;
         <a href="{% url 'realisations' %}">Réalisations</a> &nbsp;·&nbsp;
         <a href="{% url 'engagements' %}">Engagements</a> &nbsp;·&nbsp;
-        <a href="{% url 'publications' %}">Actualités</a> &nbsp;·&nbsp;
-        <a href="{% url 'galerie' %}">Galerie</a> &nbsp;·&nbsp;
+        <a href="{% url 'publications' %}">Publications</a> &nbsp;·&nbsp;
+        <a href="{% url 'galerie' %}">Médias</a> &nbsp;·&nbsp;
+        {% if oara_active %}<a href="{% url 'oara' %}">OARA</a> &nbsp;·&nbsp;{% endif %}
         <a href="{% url 'contact' %}">Contact</a>
       </div>
     </div>
@@ -148,7 +93,10 @@
 
     <div class="site-footer__legal">
       © {% now "Y" %} {{ profil.nom }}. Tous droits réservés.
-      {% if user.is_authenticated and user.is_staff %}
+      · <a href="{% url 'contact' %}#confidentialite">Confidentialité</a>
+      {% if previsualisation %}
+        <br>Prévisualisation privée · Envoi des formulaires désactivé
+      {% elif user.is_authenticated and user.is_staff %}
         · <a href="{% url 'admin_dashboard' %}" class="footer-admin-link">Espace Admin</a>
       {% else %}
         · <a href="{% url 'connexion_admin' %}" class="footer-admin-link">Espace Édition</a>

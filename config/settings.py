@@ -205,3 +205,9 @@ LOGGING = {
         },
     },
 }
+
+# Ces options ne donnent aucun accès au serveur ou à une base de production.
+PREVISUALISATION = False
+CONTACT_NOTICE = os.environ.get("CONTACT_NOTICE", "")
+# La présentation de l’OARA est validée. La variable permet un retrait réversible.
+OARA_ACTIVE = os.environ.get("OARA_ACTIVE", "1") == "1"

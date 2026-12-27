@@ -1,7 +1,7 @@
 {% extends "base.html" %}
+{% load site_public %}
 
 {% block title %}Réalisations et engagements — {{ profil.nom }}{% endblock %}
-{% block description %}Actions menées par {{ profil.nom }} en matière de protection sociale, de jeunesse et de développement des territoires au Togo.{% endblock %}
 
 {% block contenu %}
 
@@ -9,17 +9,17 @@
   <div class="wrap">
     <div class="section__head">
       <p class="eyebrow">Réalisations et engagements</p>
-      <h2>Des politiques menées,<br>des résultats mesurables</h2>
+      <h1 class="page-title">Des politiques menées, des résultats mesurables</h1>
       <p class="lede">De la couverture maladie à l'insertion des jeunes, un aperçu
         des chantiers conduits au sein de l'exécutif, de l'Institut National
         d'Assurance Maladie et de l'Assemblée nationale.</p>
     </div>
 
     {% if domaines %}
-      <nav class="filtres">
-        <a href="{% url 'realisations' %}" {% if not domaine_actif %}class="actif"{% endif %}>Tous les domaines</a>
+      <nav class="filtres" aria-label="Filtrer les réalisations par domaine">
+        <a href="{% url 'realisations' %}" {% if not domaine_actif %}class="actif" aria-current="page"{% endif %}>Tous les domaines</a>
         {% for cle, libelle in domaines %}
-          <a href="?domaine={{ cle }}" {% if domaine_actif == cle %}class="actif"{% endif %}>{{ libelle }}</a>
+          <a href="{% url 'realisations' %}?domaine={{ cle }}" {% if domaine_actif == cle %}class="actif" aria-current="page"{% endif %}>{{ libelle }}</a>
         {% endfor %}
       </nav>
     {% endif %}
@@ -29,8 +29,7 @@
         <article class="realisation">
           {% if realisation.photo_src %}
             <figure class="realisation__figure">
-              <img src="{{ realisation.photo_src }}"
-                   alt="{{ realisation.photo_legende|default:realisation.titre }}" loading="lazy">
+              {% visuel realisation.photo_src realisation.photo realisation.photo_legende|default:realisation.titre %}
               {% if realisation.photo_legende or realisation.photo_credit %}
                 <figcaption>
                   {% if realisation.photo_legende %}{{ realisation.photo_legende }}{% endif %}
@@ -42,7 +41,7 @@
 
           <div class="realisation__corps">
             <p class="meta">{{ realisation.annee }} · {{ realisation.get_domaine_display }}</p>
-            <h3>{{ realisation.titre }}</h3>
+            <h2>{{ realisation.titre }}</h2>
 
             {% if realisation.chiffre %}
               <p class="realisation__chiffre">
@@ -53,10 +52,17 @@
 
             <p class="realisation__texte">{{ realisation.description }}</p>
 
+            {% if realisation.source_url == "https://devbase.gouv.tg/myriam-dossou-dalmeida-visite-les-realisations-de-lanadeb-dans-la-prefecture-de-yoto/" %}
+              <span class="source-note">La page du ministère citée pour cette visite de terrain est indisponible. Référence à confirmer.</span>
+            {% else %}
             <a class="realisation__source" href="{{ realisation.source_url }}"
                target="_blank" rel="noopener noreferrer">
               Source : {{ realisation.source_nom }}
             </a>
+            {% if realisation.source_url == "https://togobreakingnews.info/inam-myriam-dossou-reconnaissante/" %}
+              <span class="source-note">Ce lien documente la durée du mandat. Les chiffres de gestion nécessitent les rapports de l’INAM.</span>
+            {% endif %}
+            {% endif %}
           </div>
         </article>
       {% empty %}
@@ -65,8 +71,7 @@
     </div>
 
     <p class="note-sources">
-      Chaque réalisation renvoie à la publication de presse ou à la page
-      officielle qui l'atteste.
+      Les références disponibles sont indiquées sur chaque fiche.
     </p>
   </div>
 </section>

@@ -1,0 +1,34 @@
+{% load static site_public %}
+<section class="cover" {% if profil.image_fond %}style="--fond-personnel: url('{{ profil.image_fond.url }}')"{% endif %}>
+  <div class="wrap cover-inner">
+    <div class="cover-copy">
+      {% if profil.localisation %}<p class="kicker">{{ profil.localisation }}</p>{% endif %}
+      <h1>{% if profil.nom|nom_affiche == 'Myriam Dossou-d’Almeida' %}Myriam Dossou<span> d’Almeida</span>{% else %}{{ profil.nom|default:"Myriam Dossou-d’Almeida" }}{% endif %}</h1>
+      <p class="position">{{ profil.sous_titre }}</p>
+      <p class="pitch">{{ profil.accroche }}</p>
+      <div class="cover-actions">
+        <a class="action" href="{% url 'publications' %}{% if analyses %}?rubrique=tribunes{% endif %}">
+          Lire mes analyses {% include "cv/_fleche.html" %}
+        </a>
+        {% if oara_active %}
+          <a class="action outline" href="{% url 'oara' %}">Découvrir l’OARA {% include "cv/_fleche.html" %}</a>
+        {% else %}
+          <a class="action outline" href="{% url 'parcours' %}">Mon parcours {% include "cv/_fleche.html" %}</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="portrait">
+      <div class="medallion">
+        {% if profil.photo %}
+          {% visuel profil.photo.url profil.photo profil.nom "portrait" "eager" %}
+        {% else %}
+          <picture>
+            <source type="image/webp" sizes="(max-width: 680px) 206px, (max-width: 1160px) 37vw, 445px"
+                    srcset="{% static 'img/adapte/portrait-400.webp' %} 400w, {% static 'img/adapte/portrait-720.webp' %} 720w, {% static 'img/adapte/portrait-960.webp' %} 960w">
+            <img src="{% static 'img/myriam-dossou.png' %}" alt="Portrait de {{ profil.nom }}" width="960" height="1008" fetchpriority="high">
+          </picture>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>

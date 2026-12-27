@@ -1,89 +1,63 @@
-(function () {
-  "use strict";
+(() => {
+  'use strict';
 
-  var animationsReduites = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var items = Array.prototype.slice.call(document.querySelectorAll(".galerie__item[data-src]"));
-
-  if (animationsReduites || !("IntersectionObserver" in window)) {
-    items.forEach(function (el) { el.classList.add("est-visible"); });
-  } else {
-    var observateur = new IntersectionObserver(function (entrees, obs) {
-      entrees.forEach(function (entree) {
-        if (entree.isIntersecting) {
-          entree.target.classList.add("est-visible");
-          obs.unobserve(entree.target);
+  const find = (selector, scope = document) => scope.querySelector(selector);
+  const viewer = find('#lightbox');
+  if (viewer && typeof viewer.showModal === 'function') {
+    const pictures = Array.from(document.querySelectorAll('.galerie__item[data-src]'));
+    const close = find('.lightbox__fermer', viewer);
+    const img = find('img', viewer);
+    let current = 0;
+    let origin;
+    function show(delta) {
+      current = (current + delta + pictures.length) % pictures.length;
+      const selected = pictures[current];
+      img.src = selected.dataset.src;
+      img.alt = find('img', selected).alt;
+      find('figcaption', viewer).textContent = [
+        (current+1) + ' / ' + pictures.length,
+        selected.dataset.legende || img.alt,
+        selected.dataset.credit
+      ].filter(Boolean).join('  ·  ');
+    }
+    pictures.forEach((picture, index) => {
+      picture.setAttribute('aria-haspopup', 'dialog');
+      picture.addEventListener('click', ev => {
+        if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+        ev.preventDefault();
+        origin = picture;
+        current = index;
+        show(0);
+        viewer.showModal();
+        document.documentElement.classList.add('viewing');
+        close.focus();
+      });
+      picture.addEventListener('keydown', ev => {
+        if (ev.key === ' ') {
+          ev.preventDefault();
+          picture.click();
         }
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
-    items.forEach(function (el) { observateur.observe(el); });
-  }
-
-  var boite = document.getElementById("lightbox");
-  if (!boite) return;
-
-  var img = boite.querySelector("img");
-  var legende = boite.querySelector("figcaption");
-  var boutonFermer = boite.querySelector(".lightbox__fermer");
-  var declencheur = null;
-
-  function ouvrir(figure) {
-    var src = figure.getAttribute("data-src");
-    if (!src) return;
-    declencheur = figure;
-    img.setAttribute("src", src);
-    img.setAttribute("alt", figure.getAttribute("data-legende") || "");
-
-    var texte = figure.getAttribute("data-legende") || "";
-    var credit = figure.getAttribute("data-credit") || "";
-    legende.textContent = "";
-    if (texte) {
-      var t = document.createElement("span");
-      t.className = "lightbox__legende";
-      t.textContent = texte;
-      legende.appendChild(t);
-    }
-    if (credit) {
-      var c = document.createElement("span");
-      c.className = "lightbox__credit";
-      c.textContent = credit;
-      legende.appendChild(c);
-    }
-
-    boite.hidden = false;
-    void boite.offsetWidth;
-    boite.classList.add("est-ouvert");
-    document.body.style.overflow = "hidden";
-    boutonFermer.focus();
-  }
-
-  function fermer() {
-    boite.classList.remove("est-ouvert");
-    document.body.style.overflow = "";
-    var fin = function () {
-      boite.hidden = true;
-      img.setAttribute("src", "");
-      boite.removeEventListener("transitionend", fin);
-    };
-    if (animationsReduites) fin();
-    else boite.addEventListener("transitionend", fin);
-    if (declencheur) { declencheur.focus(); declencheur = null; }
-  }
-
-  items.forEach(function (figure) {
-    figure.addEventListener("click", function () { ouvrir(figure); });
-    figure.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        ouvrir(figure);
+    });
+    close.addEventListener('click', () => viewer.close());
+    find('.photo-prev',viewer).addEventListener('click', () => show(-1));
+    find('.photo-next',viewer).addEventListener('click', () => show(1));
+    viewer.addEventListener('click', ev => {if (ev.target===viewer) viewer.close();});
+    viewer.addEventListener('keydown', ev => {
+      if (ev.key==='ArrowRight') show(1);
+      if (ev.key==='ArrowLeft') show(-1);
+      if (ev.key==='Tab') {
+        const last = find('.photo-next',viewer);
+        if ((ev.shiftKey && document.activeElement===close) || (!ev.shiftKey && document.activeElement===last)) {
+          ev.preventDefault();
+          (ev.shiftKey ? last : close).focus();
+        }
       }
     });
-  });
-
-  boutonFermer.addEventListener("click", fermer);
-  boite.addEventListener("click", function (e) {
-    if (e.target === boite) fermer();
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !boite.hidden) fermer();
-  });
+    viewer.addEventListener('close', () => {
+      document.documentElement.classList.remove('viewing');
+      img.removeAttribute('src');
+      origin.focus({preventScroll:true});
+    });
+  }
 })();

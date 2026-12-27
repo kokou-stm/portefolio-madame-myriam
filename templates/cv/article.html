@@ -1,7 +1,7 @@
 {% extends "base.html" %}
+{% load site_public %}
 
 {% block title %}{{ article.titre }} — {{ profil.nom }}{% endblock %}
-{% block description %}{{ article.chapo|striptags|truncatewords:30 }}{% endblock %}
 
 {% block contenu %}
 
@@ -16,7 +16,7 @@
     <header class="article__tete">
       <p class="meta">
         {% if article.rubrique %}
-          <a href="?rubrique={{ article.rubrique.slug }}">{{ article.rubrique.nom }}</a> ·
+          <a href="{% url 'publications' %}?rubrique={{ article.rubrique.slug }}">{{ article.rubrique.nom }}</a> ·
         {% endif %}
         {{ article.publie_le|date:"j F Y" }} · {{ article.temps_lecture }} min de lecture
       </p>
@@ -26,7 +26,7 @@
 
     {% if article.image_src %}
       <figure class="article__figure">
-        <img src="{{ article.image_src }}" alt="{{ article.image_legende|default:article.titre }}">
+        {% visuel article.image_src article.image article.image_legende|default:article.titre "article" "eager" %}
         {% if article.image_legende %}
           <figcaption>{{ article.image_legende }}</figcaption>
         {% endif %}
@@ -34,9 +34,16 @@
     {% endif %}
 
     <div class="prose">
-      {{ article.contenu_html }}
+      {{ lecture }}
     </div>
 
+    {% if est_tribune_oara and oara_active %}
+      <aside class="obs-cross">
+        <p class="kicker">OARA</p>
+        <h2>Observatoire Africain des Risques et de l’Assurabilité</h2>
+        <a class="more" href="{% url 'oara' %}">Découvrir la démarche {% include "cv/_fleche.html" %}</a>
+      </aside>
+    {% endif %}
     <footer class="article__pied">
       <p>{{ profil.nom }} — {{ profil.titre }}</p>
       <a class="btn btn--dark" href="{% url 'publications' %}">Toutes les publications</a>

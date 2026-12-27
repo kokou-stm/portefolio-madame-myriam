@@ -12,3 +12,6 @@ staticfiles/
 .DS_Store
 .deployignore
 deploy.zip
+
+.previsualisation/
+.sauvegardes/

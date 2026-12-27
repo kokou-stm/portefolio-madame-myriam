@@ -16,6 +16,7 @@ urlpatterns = [
     path("engagements/", views.engagements, name="engagements"),
     path("actualites/", views.publications, name="publications"),
     path("actualites/<slug:slug>/", views.article, name="article"),
+    path("oara/", views.oara, name="oara"),
     path("galerie/", views.galerie, name="galerie"),
     path("contact/", views.contact, name="contact"),
     path("connexion/", views.connexion_admin, name="connexion_admin"),
